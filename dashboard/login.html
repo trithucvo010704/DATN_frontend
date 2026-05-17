@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Login - VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/app.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="bg-surface min-h-screen text-on-surface">
+  
+  <main class="flex min-h-screen">
+    <!-- Left panel: Form -->
+    <div class="w-full lg:w-[500px] xl:w-[600px] flex flex-col justify-center px-10 md:px-20 py-12 shrink-0 bg-surface-container-lowest shadow-[8px_0_24px_rgba(25,28,29,0.04)] z-10">
+      
+      <div class="mb-14">
+        <div class="flex items-center gap-3 mb-10">
+          <div class="bg-primary-fixed text-on-primary-fixed p-3 rounded-2xl flex items-center justify-center">
+            <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+          </div>
+          <span class="text-3xl font-extrabold tracking-tight text-on-surface font-headline">VTT<span class="text-primary font-light">Careers</span></span>
+        </div>
+        <h1 class="text-4xl font-extrabold text-on-surface tracking-tight font-headline">Chào mừng trở lại</h1>
+        <p class="text-on-surface-variant mt-3 font-medium font-body text-base">Đăng nhập vào không gian làm việc dành cho Nhà Tuyển Dụng.</p>
+      </div>
+
+      <div class="space-y-8">
+        <!-- Google Login Zone -->
+        <div class="flex flex-col items-center">
+          <div id="google-login-btn"></div>
+        </div>
+
+        <div class="relative py-4">
+          <div class="absolute inset-0 flex items-center"><span class="w-full border-t border-outline-variant/50"></span></div>
+          <div class="relative flex justify-center"><span class="bg-surface-container-lowest px-4 text-xs font-bold text-outline uppercase tracking-widest font-label">Hoặc dành cho Developer</span></div>
+        </div>
+
+        <div class="bg-surface-container-low p-6 rounded-2xl border border-outline-variant">
+          <p class="text-xs font-bold text-on-surface-variant mb-4 uppercase tracking-widest font-label">Developer Bypass Login</p>
+          <div class="flex flex-col gap-3">
+            <button id="load-businesses" class="px-4 py-2.5 bg-primary-fixed hover:bg-primary-fixed-dim text-on-primary-fixed font-bold rounded-xl transition-colors text-sm font-label flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-lg">sync</span> Tải danh sách Business mẫu
+            </button>
+            <select id="business-select" class="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2.5 text-sm outline-none focus:border-primary">
+              <option value="">-- Chưa tải dữ liệu --</option>
+            </select>
+            <button id="dev-login" class="px-4 py-2.5 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-xl shadow-md transition-all text-sm font-label flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-lg">login</span> Đăng nhập (Dev)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel: Illustration Banner -->
+    <div class="hidden lg:flex flex-1 relative bg-surface-tint overflow-hidden items-center justify-center">
+      <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay" />
+      <div class="absolute inset-0 bg-gradient-to-tr from-[var(--color-primary)] via-[var(--color-primary-container)]/80 to-transparent"></div>
+      
+      <div class="relative z-10 p-16 max-w-2xl">
+        <div class="bg-surface-container-lowest/10 backdrop-blur-xl border border-surface-container-lowest/20 p-10 rounded-[2rem] shadow-2xl">
+          <span class="material-symbols-outlined text-5xl text-primary-fixed mb-6 opacity-90">format_quote</span>
+          <h2 class="text-3xl font-extrabold text-on-primary leading-tight mb-8 font-headline">"VTT Careers giúp chúng tôi tối ưu hóa quy trình tuyển dụng tới 80% lượng thời gian đánh giá hồ sơ."</h2>
+          <div class="flex items-center gap-5 mt-10 p-5 rounded-2xl bg-surface-container-lowest/5 border border-surface-container-lowest/10">
+            <div class="w-14 h-14 bg-primary-fixed rounded-full flex items-center justify-center text-on-primary-fixed font-bold text-xl border-2 border-primary-fixed-variant font-headline">HR</div>
+            <div>
+              <p class="text-on-primary font-bold font-headline text-lg">Giám đốc Nhân sự</p>
+              <p class="text-primary-fixed-dim text-sm font-body">TechCorp Global</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { setAuthSession } from "../shared/auth.js";
+    import { ROUTES } from "../shared/config.js";
+    import { showSpinner, showToast } from "../shared/ui.js";
+
+    const businessSelect = document.getElementById("business-select");
+
+    // Programmatic Google Login initialization
+    const handleGoogleLogin = async (response) => {
+      const token = response.credential;
+      if (!token) {
+        showToast("error", "Google login không trả về credential!");
+        return;
+      }
+
+      try {
+        const body = { idToken: token };
+        const data = await api("/base/auth/google", { method: "POST", body, auth: false });
+        setAuthSession(data);
+        window.location.href = ROUTES.dashboardHome;
+      } catch (error) {
+        showToast("error", `Đăng nhập Google thất bại: ${error.message}`);
+      }
+    };
+
+    window.onload = function () {
+      google.accounts.id.initialize({
+        client_id: "314046144776-pfepr9d4bj6btmjfnd4kqjo6qciu5te9.apps.googleusercontent.com",
+        callback: handleGoogleLogin
+      });
+      google.accounts.id.renderButton(
+        document.getElementById("google-login-btn"),
+        { theme: "outline", size: "large", width: "400", shape: "rectangular", text: "signin_with", logo_alignment: "left" }
+      );
+    };
+
+    document.getElementById("load-businesses").addEventListener("click", async (e) => {
+      try {
+        showSpinner(e.currentTarget, true);
+        const businesses = await api("/base/auth/dev-businesses", { auth: false });
+        businessSelect.innerHTML = "<option value=''>-- Chọn tài khoản Dev --</option>";
+        businesses.forEach((item) => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = `${item.companyName} (${item.email})`;
+          businessSelect.appendChild(opt);
+        });
+        showToast("success", `Đã tải ${businesses.length} tài khoản mẫu`);
+      } catch (error) {
+        showToast("error", `Không tải được business: ${error.message}`);
+      } finally {
+        showSpinner(e.currentTarget, false);
+      }
+    });
+
+    document.getElementById("dev-login").addEventListener("click", async (e) => {
+      const businessId = businessSelect.value;
+      if (!businessId) {
+        showToast("warning", "Chọn tài khoản dev trước");
+        return;
+      }
+
+      try {
+        showSpinner(e.currentTarget, true);
+        const data = await api("/base/auth/dev-token", {
+          method: "POST",
+          body: { businessId },
+          auth: false
+        });
+
+        setAuthSession({
+          accessToken: data.accessToken,
+          refreshToken: "",
+          user: { id: data.businessId, companyName: data.companyName, email: data.email }
+        });
+        window.location.href = ROUTES.dashboardHome;
+      } catch (error) {
+        showToast("error", `Tạo DevToken thất bại: ${error.message}`);
+      } finally {
+        showSpinner(e.currentTarget, false);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi Tiết Hồ Sơ - HR Workspace | VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/app.css" />
+  <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+  <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { guardPage, getAuthUser } from "../shared/auth.js";
+    import { renderSidebar, showToast, showSpinner, statusBadge } from "../shared/ui.js";
+    import { formatDate } from "../shared/utils.js";
+    import { APPLICATION_STATUS } from "../shared/config.js";
+
+    if (!guardPage()) throw new Error("Not authenticated");
+    const user = getAuthUser();
+
+    const params = new URLSearchParams(window.location.search);
+    function resolveApplicationId() {
+      const queryId = params.get("id");
+      if (queryId) return queryId;
+      const cached = sessionStorage.getItem("dashboard:lastSelectedApplicationId");
+      return cached || "";
+    }
+    const appId = resolveApplicationId();
+    if (!appId) window.location.href = "./applications.html";
+
+    document.getElementById("layout").innerHTML = `
+      ${renderSidebar("applications")}
+      <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 relative min-w-0">
+        
+        <!-- TopNavBar -->
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full shrink-0">
+          <div class="flex items-center gap-4">
+             <a href="./applications.html" class="p-2 -ml-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 cursor-pointer transition-colors flex items-center justify-center shadow-sm">
+               <span class="material-symbols-outlined text-xl">arrow_back</span>
+             </a>
+             <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">Hồ sơ Ứng viên</h2>
+          </div>
+          <div class="flex items-center gap-6">
+            <div id="header-actions" class="flex gap-3">
+               <!-- AI Agent 4 button will be injected here if IN_PROCESS -->
+            </div>
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div class="flex items-center gap-3 group">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-800">${user?.companyName || "Hoàng Anh"}</p>
+                <p class="text-xs text-slate-500">Executive HR Manager</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                 <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-hidden flex flex-col lg:flex-row w-full">
+          
+          <!-- Lịch sử & Đánh giá (Panel trái) -->
+          <div class="w-full lg:w-[450px] xl:w-[500px] shrink-0 border-r border-slate-200 bg-white flex flex-col h-full z-10 shadow-sm relative">
+            <div id="candidate-info" class="p-8 border-b border-slate-100 shrink-0 bg-slate-50/50">
+              <div class="animate-pulse flex gap-4">
+                 <div class="w-16 h-16 bg-slate-200 rounded-full"></div>
+                 <div class="flex-1 space-y-3 py-2"><div class="h-4 bg-slate-200 rounded w-3/4"></div><div class="h-3 bg-slate-200 rounded w-1/2"></div></div>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar bg-white">
+               <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest font-label mb-6 flex items-center gap-2 border-b border-slate-100 pb-2"><span class="material-symbols-outlined text-lg">flag</span> Tiến trình tuyển dụng</h3>
+               <div id="rounds-timeline" class="space-y-6">
+                  <!-- Timeline -->
+               </div>
+            </div>
+
+            <div id="evaluate-panel" class="shrink-0 bg-slate-50 border-t border-slate-200 p-6 shadow-[0px_-8px_24px_rgba(25,28,29,0.04)] hidden">
+                <h4 class="font-bold text-slate-800 font-headline text-lg mb-4 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-blue-600 bg-blue-100 p-1 rounded-lg text-sm">tune</span> Đánh giá vòng hiện tại
+                </h4>
+                <textarea id="eval-note" class="w-full bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 mb-4 resize-none" rows="3" placeholder="Nhập nhận xét về ứng viên..."></textarea>
+                <div class="flex items-center gap-3">
+                   <button onclick="submitEvaluation('FAIL')" class="flex-1 py-3 bg-red-50 text-red-600 hover:bg-red-100 transition-colors rounded-xl font-bold text-sm flex items-center justify-center gap-2">
+                      <span class="material-symbols-outlined text-lg">cancel</span> Loại (FAIL)
+                   </button>
+                   <button onclick="submitEvaluation('PASS')" class="flex-1 py-3 bg-blue-600 text-white hover:bg-blue-700 transition-colors rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 hover:shadow-lg">
+                      <span class="material-symbols-outlined text-lg">check_circle</span> Pass vòng
+                   </button>
+                </div>
+            </div>
+          </div>
+
+          <!-- CV Viewer (Panel phải) -->
+          <div class="flex-1 bg-slate-100 h-full relative p-4 lg:p-8 flex flex-col">
+            <div class="w-full max-w-5xl mx-auto bg-white flex-1 min-h-[600px] h-full rounded-[1.5rem] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+               <div class="p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+                  <h3 class="font-bold text-slate-800 font-headline flex items-center gap-2">
+                    <span class="material-symbols-outlined text-slate-400">description</span> Hồ Sơ Ứng Viên (CV)
+                  </h3>
+                  <a id="btn-download" href="#" target="_blank" class="text-sm font-bold text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 hidden border border-transparent hover:border-blue-200">
+                    <span class="material-symbols-outlined text-lg hidden sm:block">download</span> Tải xuống
+                  </a>
+               </div>
+               <div id="cv-container" class="flex-1 relative w-full h-full min-h-[500px] bg-slate-100/50 flex items-center justify-center">
+                  <span class="material-symbols-outlined animate-spin text-4xl text-blue-500 opacity-80">progress_activity</span>
+               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent 4 Dialog (Scheduler) -->
+        <div id="agent4-dialog" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4 md:p-8">
+          <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-xl font-extrabold text-slate-900 font-headline flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0866FF]">calendar_clock</span> AI Lập Lịch Phỏng Vấn (Agent 4)
+              </h3>
+              <button onclick="document.getElementById('agent4-dialog').classList.add('hidden')" class="p-2 text-slate-400 hover:bg-slate-100 rounded-full transition-colors"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+              <div class="bg-blue-50 border border-blue-200/60 rounded-2xl p-5 text-sm text-blue-900 font-medium leading-relaxed">
+                🤖 AI Agent sẽ tự động: <b>(1)</b> Soạn thư mời, <b>(2)</b> Gửi Email, <b>(3)</b> Lưu lịch hẹn vào hệ thống. Cung cấp tham số phỏng vấn bên dưới để AI tự thực hiện.
+              </div>
+              
+              <div class="grid grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Ngày Phỏng Vấn *</label>
+                  <input type="date" id="ai-date" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all" required />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Khung Giờ *</label>
+                  <input type="time" id="ai-time" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all" required />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-6">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Thời lượng (Phút)</label>
+                  <input type="number" id="ai-duration" value="30" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Hình thức</label>
+                  <select id="ai-type" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all">
+                    <option value="Online">Online (Google Meet / Teams)</option>
+                    <option value="Offline">Offline (Tại văn phòng)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Ghi chú thêm cho AI</label>
+                <textarea id="ai-notes" placeholder="VD: Yêu cầu mang theo laptop..." rows="3" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all resize-none"></textarea>
+              </div>
+
+              <div id="ai-result-box" class="hidden mt-6 p-5 bg-emerald-50 rounded-2xl border border-emerald-200/50">
+                 <h4 class="font-bold text-emerald-700 flex items-center gap-2 mb-3"><span class="material-symbols-outlined">check_circle</span> Đã xử lý xong!</h4>
+                 <div id="ai-result-content" class="text-sm font-medium text-emerald-800 whitespace-pre-wrap"></div>
+              </div>
+            </div>
+            
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-4 bg-slate-50">
+              <button onclick="document.getElementById('agent4-dialog').classList.add('hidden')" class="px-6 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-xl transition-colors shadow-sm">Đóng</button>
+              <button onclick="runAgent4()" id="btn-run-agent4" class="px-6 py-2.5 bg-[#0866FF] hover:bg-[#0753d3] text-white font-bold rounded-xl flex items-center gap-2 transition-all shadow-md shadow-blue-500/20">
+                <span class="material-symbols-outlined text-xl">bolt</span> Lên Lịch Ngay
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    `;
+
+    // State
+    let applicationData = null;
+
+    function normalizeApplicationResponse(app) {
+      if (!app) return app;
+      return {
+        ...app,
+        candidateFullName: app.candidateFullName || app.candidate?.fullName || "",
+        candidateEmail: app.candidateEmail || app.candidate?.email || "",
+        candidatePhone: app.candidatePhone || app.candidate?.phone || "",
+        candidateId: app.candidateId || app.candidate?.id || "",
+        jobTitle: app.jobTitle || app.job?.title || app.title || ""
+      };
+    }
+
+    async function loadData() {
+      try {
+        const appRes = await api(`/base/applications/${appId}`);
+        applicationData = normalizeApplicationResponse(appRes);
+        sessionStorage.setItem("dashboard:lastSelectedApplicationId", appId);
+        renderCandidateInfo(applicationData);
+
+        const [roundsRes, cvResult] = await Promise.all([
+          api(`/base/applications/${appId}/rounds`).catch(() => []),
+          api(`/base/applications/${appId}/cv-url`).catch((err) => ({ __cvError: err }))
+        ]);
+
+        renderTimeline(roundsRes || []);
+        if (cvResult && cvResult.__cvError) {
+          renderCvUnavailable(cvResult.__cvError);
+        } else {
+          renderCv(cvResult);
+        }
+
+        if (applicationData.status === APPLICATION_STATUS.NEW || applicationData.status === APPLICATION_STATUS.IN_PROCESS) {
+          document.getElementById('evaluate-panel').classList.remove('hidden');
+        }
+
+        if (applicationData.status !== APPLICATION_STATUS.FAIL) {
+          document.getElementById('header-actions').innerHTML = `
+              <button onclick="openAgent4Dialog()" class="px-5 py-2 md:py-2.5 bg-[#e0f2fe] text-[#0284c7] hover:bg-[#bae6fd] border border-[#7dd3fc] rounded-xl font-bold flex items-center gap-1.5 transition-colors shadow-sm hover:shadow">
+                <span class="material-symbols-outlined text-lg">calendar_clock</span> 
+                <span class="hidden sm:inline">AI Lập Lịch</span>
+              </button>
+           `;
+        }
+
+      } catch (err) {
+        showToast("error", "Lỗi tải thông tin: " + err.message);
+        document.getElementById("cv-container").innerHTML = `
+          <div class="text-center px-6">
+            <span class="material-symbols-outlined text-5xl text-red-500 mb-3">error</span>
+            <p class="text-sm font-bold text-slate-800">Không tải được hồ sơ ứng viên</p>
+            <p class="text-xs text-slate-500 mt-1 break-all">applicationId: ${appId}</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderCandidateInfo(app) {
+      const initials = app.candidateFullName ? app.candidateFullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : "AA";
+      document.getElementById("candidate-info").innerHTML = `
+          <div class="flex gap-5">
+             <div class="w-[72px] h-[72px] rounded-[1.2rem] bg-gradient-to-br from-blue-100 to-indigo-100 border border-blue-200 text-blue-700 flex items-center justify-center text-3xl font-extrabold shadow-inner shrink-0 leading-none pb-0.5 tracking-tighter">
+                ${initials}
+             </div>
+             <div class="flex-1 min-w-0">
+                <h1 class="text-2xl font-extrabold text-slate-900 font-headline mb-1 tracking-tight truncate">${app.candidateFullName}</h1>
+                <div class="flex flex-col gap-1.5 mt-2 text-sm font-medium text-slate-500 font-body">
+                   <span class="flex items-center gap-1.5 truncate"><span class="material-symbols-outlined text-[16px] text-slate-400">mail</span> ${app.candidateEmail}</span>
+                   ${app.candidatePhone ? `<span class="flex items-center gap-1.5 truncate"><span class="material-symbols-outlined text-[16px] text-slate-400">call</span> ${app.candidatePhone}</span>` : ""}
+                </div>
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                   ${statusBadge(app.status)}
+                   <span class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest bg-slate-100 border border-slate-200 rounded-md text-slate-500 font-label">Vòng ${app.currentRoundIndex + 1} / ${app.totalRounds || "?"}</span>
+                </div>
+             </div>
+          </div>
+       `;
+    }
+
+    function renderTimeline(history) {
+      if (!history || !history.length) {
+        document.getElementById("rounds-timeline").innerHTML = `<div class="bg-slate-50 p-6 rounded-xl border border-slate-200 border-dashed text-center"><p class="text-sm text-slate-400 font-medium">Chưa có lịch sử vòng tuyển.</p></div>`;
+        return;
+      }
+      document.getElementById("rounds-timeline").innerHTML = history.map((r, i) => {
+        const isLast = i === history.length - 1;
+        const badgeColor = r.result === "PASS" ? "bg-emerald-100 border-emerald-500 text-emerald-600" : (r.result === "FAIL" ? "bg-red-100 border-red-500 text-red-600" : "bg-slate-100 border-slate-300 text-slate-500");
+        const iconColor = r.result === "PASS" ? "text-emerald-500" : (r.result === "FAIL" ? "text-red-500" : "text-slate-400");
+        const icon = r.result === "PASS" ? "check" : (r.result === "FAIL" ? "close" : "horizontal_rule");
+
+        return `
+           <div class="relative flex gap-5">
+              ${!isLast ? `<div class="absolute left-4 top-10 bottom-[-24px] w-px bg-slate-200"></div>` : ""}
+              <div class="w-8 h-8 rounded-full ${badgeColor} flex items-center justify-center shrink-0 z-10 border-2 bg-white ${iconColor}">
+                 <span class="material-symbols-outlined text-sm font-bold stroke-2">${icon}</span>
+              </div>
+              <div class="flex-1 pb-6">
+                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm relative hover:border-blue-200 transition-colors">
+                    <div class="flex items-start justify-between mb-2">
+                       <h4 class="font-bold text-slate-800 font-headline">${r.roundName ?? ("Vòng " + (r.roundIndex + 1))}</h4>
+                       <span class="text-xs font-bold text-slate-400 whitespace-nowrap pl-2">${formatDate(r.confirmedAt)}</span>
+                    </div>
+                    <div class="text-sm text-slate-600 font-medium flex flex-col gap-1.5 mt-3">
+                       <div class="flex items-center gap-2">
+                         <span class="text-xs font-bold text-slate-400 uppercase tracking-widest w-16">Kết Quả</span>
+                         <span class="font-bold ${r.result === 'PASS' ? 'text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded' : (r.result === 'FAIL' ? 'text-red-600 bg-red-50 px-2 py-0.5 rounded' : 'text-slate-600 bg-slate-50 px-2 py-0.5 rounded')} text-xs uppercase tracking-wide border ${r.result === 'PASS' ? 'border-emerald-200' : (r.result === 'FAIL' ? 'border-red-200' : 'border-slate-200')}">${r.result}</span>
+                       </div>
+                       ${r.note ? `
+                          <div class="flex items-start gap-2 mt-1">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest w-16 mt-0.5">Ghi chú</span>
+                            <span class="flex-1 text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs italic leading-relaxed break-words">${r.note}</span>
+                          </div>
+                       ` : ""}
+                    </div>
+                 </div>
+              </div>
+           </div>
+         `;
+      }).join("");
+    }
+
+    async function renderCv(url) {
+      if (!url) {
+        renderCvUnavailable(new Error("CV chưa được upload"));
+        return;
+      }
+
+      document.getElementById("btn-download").href = url;
+      document.getElementById("btn-download").classList.remove("hidden");
+
+      try {
+        // Sử dụng Fetch thành Blob để lách luật X-Frame-Options chặn Iframe
+        const token = sessionStorage.getItem("token") || localStorage.getItem("token");
+        const res = await fetch(url + "#toolbar=0&view=FitH", {
+          headers: token ? { "Authorization": "Bearer " + token } : {}
+        });
+        if (!res.ok) throw new Error("Lỗi tải CV");
+
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        document.getElementById("cv-container").className = "flex-1 relative w-full h-full bg-slate-100/50 block";
+        document.getElementById("cv-container").innerHTML = `
+            <iframe src="${blobUrl}" class="absolute inset-0 w-full h-full min-h-[600px] border-none rounded-b-[1.5rem]" title="CV PDF"></iframe>
+         `;
+      } catch (e) {
+        // Fallback if fetch fails
+        document.getElementById("cv-container").className = "flex-1 relative w-full h-full bg-slate-100/50 block";
+        document.getElementById("cv-container").innerHTML = `
+            <iframe src="${url}#toolbar=0&view=FitH" class="absolute inset-0 w-full h-full min-h-[600px] border-none rounded-b-[1.5rem]" title="CV PDF"></iframe>
+         `;
+      }
+    }
+
+    function renderCvUnavailable(error) {
+      document.getElementById("btn-download").classList.add("hidden");
+      document.getElementById("cv-container").innerHTML = `
+          <div class="text-center px-6">
+            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200">
+               <span class="material-symbols-outlined text-3xl text-slate-400">description_off</span>
+            </div>
+            <p class="text-base font-bold text-slate-700">Chưa tải được bản CV</p>
+            <p class="text-sm font-medium text-slate-500 mt-1 max-w-[200px] mx-auto">${error?.message || "Lỗi tải tài liệu từ máy chủ. Vui lòng thử lại sau."}</p>
+          </div>
+       `;
+    }
+
+    window.submitEvaluation = async (result) => {
+      const note = document.getElementById("eval-note").value.trim();
+      try {
+        const panel = document.getElementById("evaluate-panel");
+        panel.style.opacity = "0.5";
+        panel.style.pointerEvents = "none";
+
+        await api(`/base/applications/${appId}/evaluate`, {
+          method: "POST",
+          body: { result, note }
+        });
+
+        showToast("success", `Đánh giá ${result} thành công!`);
+        document.getElementById("eval-note").value = "";
+        loadData();
+      } catch (error) {
+        showToast("error", "Lỗi đánh giá: " + error.message);
+      } finally {
+        const panel = document.getElementById("evaluate-panel");
+        panel.style.opacity = "1";
+        panel.style.pointerEvents = "auto";
+      }
+    };
+
+    window.openAgent4Dialog = () => {
+      document.getElementById("agent4-dialog").classList.remove("hidden");
+      document.getElementById("agent4-dialog").classList.add("flex");
+      document.getElementById("ai-result-box").classList.add("hidden");
+
+      const d = new Date();
+      d.setDate(d.getDate() + 2);
+      document.getElementById("ai-date").value = d.toISOString().split("T")[0];
+      document.getElementById("ai-time").value = "10:00";
+    };
+
+    window.runAgent4 = async () => {
+      const date = document.getElementById("ai-date").value;
+      const time = document.getElementById("ai-time").value;
+      const duration = parseInt(document.getElementById("ai-duration").value);
+      const type = document.getElementById("ai-type").value;
+      const notes = document.getElementById("ai-notes").value;
+      const btn = document.getElementById("btn-run-agent4");
+
+      if (!date || !time) {
+        showToast("warning", "Vui lòng chọn ngày giờ!"); return;
+      }
+
+      try {
+        showSpinner(btn, true);
+        const req = {
+          applicationId: appId,
+          businessId: applicationData.businessId || "unknown",
+          candidateName: applicationData.candidateFullName,
+          candidateEmail: applicationData.candidateEmail,
+          jobTitle: applicationData.jobTitle || applicationData.title || "Vị trí tuyển dụng",
+          proposedDate: date,
+          proposedTime: time,
+          durationMinutes: duration,
+          interviewType: type,
+          notes: notes
+        };
+
+        const res = await api(`/api/agent/interview/schedule`, {
+          method: "POST",
+          body: req
+        });
+
+        const data = res.data || res;
+        document.getElementById("ai-result-box").classList.remove("hidden");
+        const rv = [
+          `✅ Email đã gửi tới: ${applicationData.candidateEmail}`,
+          `📧 Trạng thái Email: ${data.emailStatus || "SENT"}`,
+          `🕒 Lịch hẹn: ${data.scheduleSummary || (date + " lúc " + time)}`
+        ].join("\\n");
+        document.getElementById("ai-result-content").textContent = rv;
+        showToast("success", "AI Agent 4 đã hoàn thành nghiệp vụ!");
+
+      } catch (err) {
+        showToast("error", "Lỗi Agent: " + err.message);
+      } finally {
+        showSpinner(btn, false);
+      }
+    };
+
+    const style = document.createElement('style');
+    style.textContent = `
+      .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+      .custom-scrollbar:hover::-webkit-scrollbar-thumb { background: #94a3b8; }
+    `;
+    document.head.appendChild(style);
+
+    loadData();
+  </script>
+</body>
+
+</html>

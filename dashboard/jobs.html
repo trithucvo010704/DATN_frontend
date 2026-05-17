@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Việc Làm - HR Workspace | VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/app.css" />
+  <script id="tailwind-config-override">
+    tailwind.config.theme.extend.fontFamily = {
+      headline: ["Manrope", "sans-serif"],
+      body: ["Inter", "sans-serif"],
+      label: ["Inter", "sans-serif"]
+    };
+    tailwind.config.theme.extend.colors = {
+      ...tailwind.config.theme.extend.colors,
+      primary: "#005da7",
+      "primary-container": "#0076d1",
+      "primary-fixed": "#d3e3ff"
+    };
+  </script>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+  <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { guardPage, getAuthUser, logout } from "../shared/auth.js";
+    import { renderSidebar, showToast, statusBadge } from "../shared/ui.js";
+    import { formatCurrency, formatDate } from "../shared/utils.js";
+
+    if (!guardPage()) throw new Error("Not authenticated");
+    const user = getAuthUser();
+
+    document.getElementById("layout").innerHTML = `
+      ${renderSidebar("jobs")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        
+        <!-- TopNavBar -->
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full border-b border-outline-variant/30">
+          <div class="flex flex-1 max-w-xl">
+            <div class="relative w-full">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 material-symbols-outlined">search</span>
+              <input id="search-input" class="w-full bg-surface-container-low border-none rounded-xl pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 transition-all outline-none" placeholder="Tìm kiếm tin tuyển dụng..." type="text"/>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 pl-6 border-l border-slate-200 group">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-800">${user?.companyName || "Hoàng Anh"}</p>
+                <p class="text-xs text-slate-500">Executive HR Manager</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                 <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Canvas -->
+        <div class="flex-1 overflow-y-auto p-8 space-y-10">
+          
+          <!-- Page Header -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 max-w-7xl mx-auto">
+            <div class="space-y-1">
+              <h2 class="text-3xl lg:text-4xl font-headline font-extrabold tracking-tight text-slate-900">Tin tuyển dụng</h2>
+              <p class="text-slate-500 text-lg">Quản lý và cập nhật quy trình tìm kiếm nhân tài của bạn.</p>
+            </div>
+            <a href="./job-form.html" onclick="localStorage.removeItem('currentJobId')" class="group relative inline-flex items-center gap-3 px-8 py-3.5 bg-primary text-on-primary font-headline font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:-translate-y-0.5 overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent"></div>
+              <span class="material-symbols-outlined text-2xl">add_circle</span>
+              <span class="relative">Tạo Tin Mới</span>
+            </a>
+          </div>
+
+          <!-- Metrics & AI Section (Bento Grid Style) -->
+          <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-6 max-w-7xl mx-auto">
+            <!-- Metric Card 1 -->
+            <div class="md:col-span-1 bg-white border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm hover:border-blue-300 transition-colors group">
+              <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                <span class="material-symbols-outlined">work</span>
+              </div>
+              <div>
+                <p class="text-xs font-label uppercase tracking-widest text-slate-500">TỔNG JOB</p>
+                <p id="metric-total" class="text-3xl font-headline font-extrabold text-slate-900 mt-1">0</p>
+              </div>
+            </div>
+            
+            <!-- Metric Card 2 -->
+            <div class="md:col-span-1 bg-white border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm hover:border-green-300 transition-colors group">
+              <div class="w-12 h-12 rounded-lg bg-green-50 text-green-600 flex items-center justify-center group-hover:bg-green-100 transition-colors">
+                <span class="material-symbols-outlined">bolt</span>
+              </div>
+              <div>
+                <p class="text-xs font-label uppercase tracking-widest text-slate-500">ĐANG MỞ</p>
+                <p id="metric-active" class="text-3xl font-headline font-extrabold text-slate-900 mt-1">0</p>
+              </div>
+            </div>
+
+            <!-- Metric Card 3 -->
+            <div class="md:col-span-1 bg-white border border-slate-200 p-6 rounded-xl space-y-4 shadow-sm hover:border-orange-300 transition-colors group">
+              <div class="w-12 h-12 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center group-hover:bg-orange-100 transition-colors">
+                <span class="material-symbols-outlined">inventory</span>
+              </div>
+              <div>
+                <p class="text-xs font-label uppercase tracking-widest text-slate-500">BẢN NHÁP</p>
+                <p id="metric-draft" class="text-3xl font-headline font-extrabold text-slate-900 mt-1">0</p>
+              </div>
+            </div>
+
+            <!-- AI Assistant Card -->
+            <div class="md:col-span-1 lg:col-span-2 bg-gradient-to-br from-blue-700 to-indigo-800 p-6 rounded-xl text-white relative overflow-hidden shadow-xl shadow-indigo-200/50">
+              <div class="relative z-10 h-full flex flex-col justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-indigo-200">auto_awesome</span>
+                  <span class="text-xs font-label tracking-widest text-indigo-100 uppercase">AI Agent Power</span>
+                </div>
+                <div>
+                  <h3 class="text-xl font-headline font-bold mb-2 leading-tight">JD Writer & Poster</h3>
+                  <p class="text-sm text-indigo-100/80 mb-4">Sử dụng AI tạo mô tả công việc hoặc RPA để đăng tự động lên Facebook (Social Poster).</p>
+                </div>
+              </div>
+              <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+              <div class="absolute right-4 top-4">
+                <span class="material-symbols-outlined text-6xl text-white/10 select-none">psychology</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Job Postings List -->
+          <div class="space-y-6 max-w-7xl mx-auto">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-headline font-bold text-slate-900">Danh sách tin tuyển dụng</h3>
+              <div class="flex items-center gap-4 text-sm font-medium text-slate-500">
+                <span id="page-info">Trang 1/1</span>
+                <div class="flex gap-2">
+                  <button id="prev-page" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors disabled:opacity-50"><span class="block material-symbols-outlined">chevron_left</span></button>
+                  <button id="next-page" class="p-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors disabled:opacity-50"><span class="block material-symbols-outlined">chevron_right</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card-Based List -->
+            <div id="job-list" class="grid grid-cols-1 gap-4">
+              <!-- Loading State -->
+              <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500">
+                <span class="material-symbols-outlined animate-spin text-4xl mb-2 text-primary">progress_activity</span>
+                <p>Đang tải dữ liệu...</p>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Agent 2 Dialog (Social Poster) -->
+        <div id="agent2-dialog" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex-col items-center justify-center p-4 md:p-8">
+          <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border border-slate-200">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-xl font-extrabold text-slate-900 font-headline flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#0866FF]">share</span> AI Social Poster (Facebook)
+              </h3>
+              <button onclick="closeSocialModal()" class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+              <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 text-sm text-indigo-900 font-medium leading-relaxed">
+                🤖 AI RPA sẽ điều khiển Chrome để đăng bài lên Facebook thay bạn. Yêu cầu nhập nội dung JD đầy đủ (hoặc hệ thống tự lấy từ Job).
+              </div>
+              
+              <input type="hidden" id="social-jobId" />
+              <input type="hidden" id="social-jobTitle" />
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Nội dung JD gốc *</label>
+                <textarea id="social-jdContent" rows="10" required class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm font-mono leading-relaxed outline-none"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Targets (Link nhóm/tường FB) *</label>
+                <textarea id="social-targets" rows="2" placeholder="https://www.facebook.com/groups/..., https://facebook.com/me" class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"></textarea>
+              </div>
+
+              <div id="agent2-result" class="hidden">
+                 <h4 class="font-bold text-emerald-700 mt-6 mb-2">📸 Kết quả Đăng (RPA Screenshot)</h4>
+                 <div class="w-full min-h-[300px] border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden bg-slate-50 flex items-center justify-center relative">
+                    <img id="agent2-screenshot" src="" class="absolute inset-0 w-full h-full object-contain hidden" />
+                    <span id="agent2-status-text" class="text-sm font-bold text-slate-500">Đang chờ lệnh...</span>
+                 </div>
+              </div>
+
+            </div>
+            
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-4 bg-slate-50">
+              <button onclick="previewAgent2()" id="btn-preview-agent2" class="px-6 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg flex items-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-lg">visibility</span> Preview Format
+              </button>
+              <button onclick="postAgent2()" id="btn-run-agent2" class="px-6 py-2.5 bg-[var(--color-primary)] hover:opacity-90 text-white font-bold rounded-lg flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all">
+                 <span class="material-symbols-outlined text-lg">rocket_launch</span> Đăng Thực Tế
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    `;
+
+    let allJobs = [];
+    let currentPage = 1;
+    let totalPages = 1;
+    let limit = 10;
+    let currentSearch = "";
+
+    function renderTable() {
+      const container = document.getElementById("job-list");
+      const filtered = allJobs.filter(j => (j.title || "").toLowerCase().includes(currentSearch.toLowerCase()));
+
+      // Update Metrics
+      document.getElementById("metric-total").textContent = allJobs.length;
+      document.getElementById("metric-active").textContent = allJobs.filter(j => j.status === 'ACTIVE').length;
+      document.getElementById("metric-draft").textContent = allJobs.filter(j => j.status === 'INACTIVE').length;
+
+      totalPages = Math.max(1, Math.ceil(filtered.length / limit));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const view = filtered.slice((currentPage - 1) * limit, currentPage * limit);
+
+      document.getElementById("page-info").textContent = `Trang ${currentPage}/${totalPages}`;
+      document.getElementById("prev-page").disabled = currentPage === 1;
+      document.getElementById("next-page").disabled = currentPage === totalPages;
+
+      if (!view.length) {
+        container.innerHTML = `
+          <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 flex flex-col items-center">
+             <span class="material-symbols-outlined text-5xl mb-3 text-slate-300">search_off</span>
+             <p class="font-bold text-lg text-slate-700">Không tìm thấy tin nào</p>
+             <p class="text-sm mt-1">Vui lòng điều chỉnh lại bộ lọc tìm kiếm.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = view.map(job => `
+        <div class="group bg-white p-6 rounded-xl flex flex-col lg:flex-row lg:items-center gap-6 hover:bg-[#f0f7ff] transition-all duration-300 border border-slate-200 shadow-sm hover:shadow hover:-translate-y-0.5">
+          <div class="flex-1 space-y-2 cursor-pointer" onclick="goToJobDetail('${job.id}', event)">
+            <div class="flex items-center gap-3">
+              <h4 class="text-xl font-headline font-bold text-slate-900 group-hover:text-primary transition-colors">${job.title || "Chưa có tiêu đề"}</h4>
+              ${statusBadge(job.status)}
+            </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-500 font-medium mt-2">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">payments</span> ${formatCurrency(job.salaryFrom, job.salaryTo, job.unit)}</span>
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">update</span> Cập nhật: ${formatDate(job.createdAt)}</span>
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">timer</span> Hạn: ${job.deadline ? formatDate(job.deadline) : "N/A"}</span>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-8 px-6 py-4 lg:py-0 bg-slate-50 lg:bg-transparent rounded-xl lg:rounded-none lg:border-x lg:border-slate-200/60">
+            <div class="text-center">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Ứng viên</p>
+              <p class="text-xl font-headline font-extrabold text-slate-800">N/A</p>
+            </div>
+            <div class="text-center opacity-50">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Phỏng vấn</p>
+              <p class="text-xl font-headline font-extrabold text-slate-800">0</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="goToJobDetail('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-primary/10 text-slate-500 hover:text-primary transition-all" title="Xem chi tiết / Chỉnh sửa">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+            ${job.status === "INACTIVE" ? `
+              <button onclick="publishJob('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 transition-all" title="Publish tin">
+                <span class="material-symbols-outlined">rocket_launch</span>
+              </button>
+              <button onclick="deleteJob('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all" title="Xóa tin">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            ` : ""}
+            ${job.status === "ACTIVE" ? `
+              <button onclick="openSocialModal('${job.id}', '${encodeURIComponent(job.title)}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 transition-all font-bold" title="Đăng Facebook (Agent 2)">
+                <span class="material-symbols-outlined">share</span>
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      currentSearch = e.target.value.trim();
+      currentPage = 1;
+      renderTable();
+    });
+
+    document.getElementById("prev-page").addEventListener("click", () => {
+      if (currentPage > 1) { currentPage--; renderTable(); }
+    });
+    document.getElementById("next-page").addEventListener("click", () => {
+      if (currentPage < totalPages) { currentPage++; renderTable(); }
+    });
+
+    async function loadJobs() {
+      try {
+        const res = await api("/base/jobs?page=1&limit=500") || [];
+        allJobs = res?.data || res?.content || (Array.isArray(res) ? res : []);
+        renderTable();
+      } catch (error) {
+        showToast("error", "Không thể tải danh sách việc làm");
+        document.getElementById("job-list").innerHTML = `
+          <div class="bg-red-50 p-12 rounded-xl text-center text-red-600 border border-red-200">
+            <span class="material-symbols-outlined text-5xl mb-2">error</span>
+            <p class="font-bold text-lg">Lỗi tải dữ liệu</p>
+          </div>
+        `;
+      }
+    }
+
+    window.goToJobDetail = (id, e) => {
+      if (e) e.stopPropagation();
+      localStorage.setItem("currentJobId", id);
+      window.location.href = './job-detail.html?id=' + id;
+    };
+
+    // Modal and backend logic... (keep exactly the same logic for social agent as original)
+    window.publishJob = async (id, e) => {
+      if (e) e.stopPropagation();
+      try {
+        await api(`/base/jobs/${id}/publish`, { method: "POST" });
+        showToast("success", "Publish thành công!");
+        loadJobs();
+      } catch (err) {
+        showToast("error", "Lỗi Publish: " + err.message);
+      }
+    };
+
+    window.deleteJob = async (id, e) => {
+      if (e) e.stopPropagation();
+      if (!confirm("Bạn có chắc chắn muốn xóa tin tuyển dụng này?")) return;
+      try {
+        await api(`/base/jobs/${id}`, { method: "DELETE" });
+        showToast("success", "Đã xóa tin tuyển dụng");
+        loadJobs();
+      } catch (err) {
+        showToast("error", "Lỗi xóa: " + err.message);
+      }
+    };
+
+    window.openSocialModal = async (id, title, e) => {
+      if (e) e.stopPropagation();
+      document.getElementById("agent2-dialog").classList.remove("hidden");
+      document.getElementById("agent2-dialog").classList.add("flex");
+      document.getElementById("agent2-result").classList.add("hidden");
+
+      document.getElementById("social-jobId").value = id;
+      document.getElementById("social-jobTitle").value = decodeURIComponent(title);
+      document.getElementById("social-targets").value = "https://www.facebook.com/me";
+
+      try {
+        const detail = await api(`/base/jobs/${id}`);
+        if (detail && detail.description) {
+          document.getElementById("social-jdContent").value = detail.description;
+        } else { document.getElementById("social-jdContent").value = "Nhập nội dung JD..."; }
+      } catch (e) { }
+    };
+
+    window.closeSocialModal = () => {
+      document.getElementById("agent2-dialog").classList.add("hidden");
+      document.getElementById("agent2-dialog").classList.remove("flex");
+    };
+
+    window.previewAgent2 = async () => {
+      try {
+        const payload = {
+          jobId: document.getElementById("social-jobId").value,
+          jdTitle: document.getElementById("social-jobTitle").value,
+          jdContent: document.getElementById("social-jdContent").value.trim(),
+          targetUrls: document.getElementById("social-targets").value.split(",").map(s => s.trim()).filter(Boolean),
+          draftOnly: true
+        };
+        const res = await api("/api/agent/social/preview", { method: "POST", body: payload });
+        showToast("success", "AI đã phân tích format thành công!");
+        document.getElementById("social-jdContent").value = (res.data || res).generatedContent || res.generatedContent;
+      } catch (err) {
+        showToast("error", "Lỗi Agent: " + err.message);
+      }
+    };
+
+    window.postAgent2 = async () => {
+      document.getElementById("agent2-result").classList.remove("hidden");
+      document.getElementById("agent2-screenshot").classList.add("hidden");
+      document.getElementById("agent2-status-text").textContent = "🚀 Đang điều khiển Chrome... (Chờ RPA)";
+      document.getElementById("agent2-status-text").classList.remove("hidden");
+      document.getElementById("agent2-status-text").classList.add("animate-pulse", "text-blue-600");
+
+      try {
+        const payload = {
+          jobId: document.getElementById("social-jobId").value,
+          jdTitle: document.getElementById("social-jobTitle").value,
+          jdContent: document.getElementById("social-jdContent").value.trim(),
+          targetUrls: document.getElementById("social-targets").value.split(",").map(s => s.trim()).filter(Boolean),
+          draftOnly: false
+        };
+        const res = await api("/api/agent/social/post", { method: "POST", body: payload });
+        const data = res.data || res;
+
+        document.getElementById("agent2-status-text").classList.remove("animate-pulse", "text-blue-600");
+        document.getElementById("agent2-status-text").classList.add("hidden");
+
+        if (data.screenshotBase64) {
+          const img = document.getElementById("agent2-screenshot");
+          img.src = data.screenshotBase64;
+          img.classList.remove("hidden");
+          showToast("success", "Đã đăng bài thành công!");
+        } else {
+          showToast("warning", "Agent chạy xong nhưng không có ảnh chụp!");
+        }
+      } catch (err) {
+        document.getElementById("agent2-status-text").classList.remove("animate-pulse", "text-blue-600");
+        document.getElementById("agent2-status-text").textContent = "❌ Lỗi: " + err.message;
+        document.getElementById("agent2-status-text").classList.add("text-red-600");
+        showToast("error", "Agent Failed: " + err.message);
+      }
+    };
+
+    loadJobs();
+  </script>
+</body>
+
+</html>

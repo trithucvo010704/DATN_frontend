@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mẫu Email & Biểu Mẫu - HR Workspace</title>
+    <script src="../shared/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+    <!-- Form Dialog -->
+    <div id="form-dialog"
+        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="form-dialog-title" class="text-lg font-extrabold text-slate-900 font-headline">Tạo Biểu Mẫu Mới
+                </h3>
+                <button onclick="closeFormDialog()"
+                    class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"><span
+                        class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Tên biểu mẫu
+                        *</label>
+                    <input id="f-form-name" type="text"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"
+                        placeholder="VD: Mẫu xác nhận nộp CV" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Loại biểu mẫu
+                        *</label>
+                    <select id="f-form-type"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none">
+                        <option value="APPLY_CONFIRM">APPLY_CONFIRM (Xác nhận nhận CV)</option>
+                        <option value="PASS">PASS (Đạt vòng)</option>
+                        <option value="FAIL">FAIL (Trượt vòng)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+                <button onclick="closeFormDialog()"
+                    class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition-colors cursor-pointer text-sm">Hủy</button>
+                <button id="btn-save-form"
+                    class="px-5 py-2.5 bg-[#005da7] hover:bg-[#004a86] text-white font-bold rounded-lg shadow-md transition-all cursor-pointer text-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg">save</span> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Dialog -->
+    <div id="tpl-dialog"
+        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="tpl-dialog-title" class="text-lg font-extrabold text-slate-900 font-headline">Thêm Template
+                    Email</h3>
+                <button onclick="closeTplDialog()"
+                    class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"><span
+                        class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <input type="hidden" id="tpl-form-id" />
+                <input type="hidden" id="tpl-edit-id" />
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Tiêu đề Email
+                        *</label>
+                    <input id="tpl-subject" type="text"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"
+                        placeholder="VD: Xác nhận nhận CV của bạn" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Nội dung
+                        Email *</label>
+                    <textarea id="tpl-content" rows="8"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none font-mono"
+                        placeholder="Kính gửi {{candidateName}},&#10;&#10;Chúng tôi đã nhận CV của bạn..."></textarea>
+                    <p class="text-xs text-slate-400 mt-1">Hỗ trợ biến: <code
+                            class="bg-slate-100 px-1 rounded">{{candidateName}}</code>, <code
+                            class="bg-slate-100 px-1 rounded">{{jobTitle}}</code>, <code
+                            class="bg-slate-100 px-1 rounded">{{companyName}}</code></p>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+                <button onclick="closeTplDialog()"
+                    class="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-lg cursor-pointer text-sm">Hủy</button>
+                <button id="btn-save-tpl"
+                    class="px-5 py-2.5 bg-[#005da7] hover:bg-[#004a86] text-white font-bold rounded-lg shadow-md cursor-pointer text-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg">save</span> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from "../shared/api.js";
+        import { guardPage, getAuthUser } from "../shared/auth.js";
+        import { renderSidebar, showToast } from "../shared/ui.js";
+
+        if (!guardPage()) throw new Error("Not authenticated");
+        const user = getAuthUser();
+
+        const TYPE_LABELS = { APPLY_CONFIRM: "Xác nhận CV", PASS: "Đạt vòng", FAIL: "Trượt vòng" };
+        const TYPE_COLORS = { APPLY_CONFIRM: "bg-blue-100 text-blue-700", PASS: "bg-emerald-100 text-emerald-700", FAIL: "bg-red-100 text-red-700" };
+
+        document.getElementById("layout").innerHTML = `
+      ${renderSidebar("forms")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full">
+          <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">Mẫu Email & Biểu Mẫu</h2>
+          <button id="btn-create-form" class="px-5 py-2.5 bg-[#005da7] text-white font-bold rounded-xl shadow-md hover:bg-[#004a86] transition-all cursor-pointer flex items-center gap-2 text-sm">
+            <span class="material-symbols-outlined text-lg">add</span> Tạo Biểu Mẫu
+          </button>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 space-y-6 max-w-5xl mx-auto w-full">
+          <div id="forms-container" class="space-y-6">
+            <div class="flex items-center justify-center py-20">
+              <span class="material-symbols-outlined animate-spin text-4xl text-primary">progress_activity</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    `;
+
+        let allForms = [];
+
+        async function loadForms() {
+            try {
+                const res = await api("/base/forms");
+                allForms = Array.isArray(res) ? res : (res?.data || res?.payload || []);
+                renderForms();
+            } catch (err) {
+                showToast("error", "Lỗi tải biểu mẫu: " + err.message);
+            }
+        }
+
+        function renderForms() {
+            const container = document.getElementById("forms-container");
+            if (!allForms.length) {
+                container.innerHTML = `
+          <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 flex flex-col items-center">
+            <span class="material-symbols-outlined text-5xl mb-3 text-slate-300">mail</span>
+            <p class="font-bold text-lg text-slate-700">Chưa có biểu mẫu nào</p>
+            <p class="text-sm mt-1">Tạo biểu mẫu đầu tiên để quản lý email tự động.</p>
+          </div>`;
+                return;
+            }
+
+            container.innerHTML = allForms.map(form => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-blue-600">draft</span>
+              <h3 class="font-bold text-slate-800 text-base font-headline">${form.formName}</h3>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${TYPE_COLORS[form.type] || 'bg-slate-100 text-slate-600'}">${TYPE_LABELS[form.type] || form.type}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="openTplDialogCreate('${form.id}')" class="px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">add</span>Thêm Template
+              </button>
+              <button onclick="deleteForm('${form.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"><span class="material-symbols-outlined text-lg">delete</span></button>
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${form.templates && form.templates.length ? form.templates.map(tpl => `
+              <div class="px-6 py-4 flex items-start justify-between gap-4 hover:bg-slate-50/50 transition-colors group">
+                <div class="flex-1 min-w-0">
+                  <p class="font-bold text-sm text-slate-700 mb-1">${tpl.subject}</p>
+                  <p class="text-xs text-slate-500 line-clamp-2 font-mono">${(tpl.content || '').substring(0, 120)}...</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onclick="openTplDialogEdit('${form.id}', '${tpl.id}', \`${btoa(encodeURIComponent(tpl.subject))}\`, \`${btoa(encodeURIComponent(tpl.content))}\`)" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 cursor-pointer"><span class="material-symbols-outlined text-lg">edit</span></button>
+                  <button onclick="deleteTpl('${tpl.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"><span class="material-symbols-outlined text-lg">delete</span></button>
+                </div>
+              </div>
+            `).join("") : `
+              <div class="px-6 py-8 text-center text-sm text-slate-400 italic">Chưa có template email nào. Ấn "Thêm Template" để bắt đầu.</div>
+            `}
+          </div>
+        </div>
+      `).join("");
+        }
+
+        // Form Dialog
+        window.closeFormDialog = () => { document.getElementById("form-dialog").classList.add("hidden"); document.getElementById("form-dialog").classList.remove("flex"); };
+        document.getElementById("btn-create-form").addEventListener("click", () => {
+            document.getElementById("form-dialog-title").textContent = "Tạo Biểu Mẫu Mới";
+            document.getElementById("f-form-name").value = "";
+            document.getElementById("f-form-type").value = "APPLY_CONFIRM";
+            document.getElementById("form-dialog").classList.remove("hidden");
+            document.getElementById("form-dialog").classList.add("flex");
+        });
+
+        document.getElementById("btn-save-form").addEventListener("click", async () => {
+            const name = document.getElementById("f-form-name").value.trim();
+            if (!name) { showToast("error", "Tên biểu mẫu không được trống"); return; }
+            try {
+                await api("/base/forms", { method: "POST", body: { formName: name, type: document.getElementById("f-form-type").value } });
+                showToast("success", "Tạo biểu mẫu thành công!");
+                closeFormDialog();
+                loadForms();
+            } catch (err) { showToast("error", err.message); }
+        });
+
+        window.deleteForm = async (id) => {
+            if (!confirm("Bạn có chắc chắn muốn xóa biểu mẫu này?")) return;
+            try {
+                await api(`/base/forms/${id}`, { method: "DELETE" });
+                showToast("success", "Đã xóa biểu mẫu");
+                loadForms();
+            } catch (err) { showToast("error", err.message); }
+        };
+
+        // Template Dialog
+        window.closeTplDialog = () => { document.getElementById("tpl-dialog").classList.add("hidden"); document.getElementById("tpl-dialog").classList.remove("flex"); };
+
+        window.openTplDialogCreate = (formId) => {
+            document.getElementById("tpl-dialog-title").textContent = "Thêm Template Email";
+            document.getElementById("tpl-form-id").value = formId;
+            document.getElementById("tpl-edit-id").value = "";
+            document.getElementById("tpl-subject").value = "";
+            document.getElementById("tpl-content").value = "";
+            document.getElementById("tpl-dialog").classList.remove("hidden");
+            document.getElementById("tpl-dialog").classList.add("flex");
+        };
+
+        window.openTplDialogEdit = (formId, tplId, subjectB64, contentB64) => {
+            document.getElementById("tpl-dialog-title").textContent = "Sửa Template Email";
+            document.getElementById("tpl-form-id").value = formId;
+            document.getElementById("tpl-edit-id").value = tplId;
+            document.getElementById("tpl-subject").value = decodeURIComponent(atob(subjectB64));
+            document.getElementById("tpl-content").value = decodeURIComponent(atob(contentB64));
+            document.getElementById("tpl-dialog").classList.remove("hidden");
+            document.getElementById("tpl-dialog").classList.add("flex");
+        };
+
+        document.getElementById("btn-save-tpl").addEventListener("click", async () => {
+            const subject = document.getElementById("tpl-subject").value.trim();
+            const content = document.getElementById("tpl-content").value.trim();
+            if (!subject || !content) { showToast("error", "Tiêu đề và nội dung không được trống"); return; }
+
+            const formId = document.getElementById("tpl-form-id").value;
+            const editId = document.getElementById("tpl-edit-id").value;
+            try {
+                if (editId) {
+                    await api(`/base/forms/templates/${editId}`, { method: "PUT", body: { subject, content } });
+                    showToast("success", "Cập nhật template thành công!");
+                } else {
+                    await api(`/base/forms/${formId}/templates`, { method: "POST", body: { subject, content } });
+                    showToast("success", "Thêm template thành công!");
+                }
+                closeTplDialog();
+                loadForms();
+            } catch (err) { showToast("error", err.message); }
+        });
+
+        window.deleteTpl = async (tplId) => {
+            if (!confirm("Bạn có chắc chắn muốn xóa template này?")) return;
+            try {
+                await api(`/base/forms/templates/${tplId}`, { method: "DELETE" });
+                showToast("success", "Đã xóa template");
+                loadForms();
+            } catch (err) { showToast("error", err.message); }
+        };
+
+        loadForms();
+    </script>
+</body>
+
+</html>

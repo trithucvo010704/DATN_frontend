@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo / Sửa Việc Làm - HR Workspace | VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="../assets/app.css" />
+  <script id="tailwind-config-override">
+    tailwind.config.theme.extend.fontFamily = {
+      headline: ["Manrope", "sans-serif"],
+      body: ["Inter", "sans-serif"],
+      label: ["Inter", "sans-serif"]
+    };
+    tailwind.config.theme.extend.colors = {
+      ...tailwind.config.theme.extend.colors,
+      primary: "#0081E3",
+      "primary-container": "#0076d1",
+      "primary-fixed": "#d3e3ff"
+    };
+  </script>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+  <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { guardPage, getAuthUser } from "../shared/auth.js";
+    import { renderSidebar, showSpinner, showToast } from "../shared/ui.js";
+
+    if (!guardPage()) throw new Error("Not authenticated");
+    const user = getAuthUser();
+
+    let jobId = new URLSearchParams(window.location.search).get("id");
+    if (!jobId) {
+      jobId = localStorage.getItem("currentJobId");
+    }
+    const isEdit = !!jobId;
+
+    document.getElementById("layout").innerHTML = `
+      ${renderSidebar("jobs")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        
+        <!-- TopNavBar -->
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full border-b border-outline-variant/30">
+          <div class="flex flex-1 max-w-xl">
+            <h2 class="text-xl font-bold text-slate-900 font-headline tracking-tight hidden sm:block">${isEdit ? "Chỉnh sửa Việc Làm" : "Soạn Tin Tuyển Dụng Mới"}</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 pl-6 group">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-800">${user?.companyName || "Hoàng Anh"}</p>
+                <p class="text-xs text-slate-500">Executive HR Manager</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                 <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 max-w-5xl mx-auto w-full">
+          
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+               <a href="./jobs.html" class="p-2 -ml-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-700 cursor-pointer transition-colors shadow-sm"><span class="material-symbols-outlined block">arrow_back</span></a>
+               <div>
+                  <p class="text-xs font-label uppercase tracking-widest text-slate-400 mb-0.5">Tuyển dụng</p>
+                  <h1 class="text-3xl font-extrabold text-slate-900 font-headline">${isEdit ? "Cập Nhật Hồ Sơ" : "Tạo Mới Việc Làm"}</h1>
+               </div>
+            </div>
+            ${isEdit ? `
+              <div class="hidden sm:flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg shadow-sm">
+                 <span class="material-symbols-outlined text-sm text-slate-400">link</span>
+                 <a id="public-link" href="#" target="_blank" class="text-sm font-bold text-blue-600 hover:underline">Link Công Khai</a>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Metadata Banner for Edit Mode -->
+          <div id="metadata-banner" class="hidden bg-slate-900 rounded-2xl shadow-lg border border-slate-700 p-6 sm:p-8 text-white relative overflow-hidden">
+             <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-transparent"></div>
+             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div>
+                   <h2 class="text-lg font-bold font-headline mb-3 text-slate-100"><span class="material-symbols-outlined align-middle mr-2 text-indigo-400">analytics</span>Thông số hiện tại của Job</h2>
+                   <div class="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm font-medium">
+                      <div class="flex items-center gap-2">
+                         <div class="w-2 h-2 rounded-full" id="meta-status-dot"></div>
+                         <span class="text-slate-300">Trạng thái:</span> <strong id="meta-status" class="tracking-wide">--</strong>
+                      </div>
+                      <div class="flex items-center gap-2">
+                         <span class="material-symbols-outlined text-sm text-slate-400">calendar_month</span>
+                         <span class="text-slate-300">Tạo lúc:</span> <strong id="meta-created">--</strong>
+                      </div>
+                      <div class="flex items-center gap-2">
+                         <span class="material-symbols-outlined text-sm text-slate-400">update</span>
+                         <span class="text-slate-300">Cập nhật lúc:</span> <strong id="meta-updated">--</strong>
+                      </div>
+                   </div>
+                </div>
+                <div class="flex gap-2">
+                   <div class="flex flex-col items-center justify-center bg-slate-800/80 rounded-xl border border-slate-700 px-6 py-3 min-w-[120px]">
+                      <span class="text-2xl font-black text-amber-400" id="meta-apply-count">0</span>
+                      <span class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Lượt Apply</span>
+                   </div>
+                </div>
+             </div>
+          </div>
+
+          <form id="job-form" class="space-y-8">
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+              <h3 class="text-lg font-extrabold text-slate-800 pb-5 mb-6 border-b border-slate-100 flex items-center gap-3 font-headline">
+                <span class="material-symbols-outlined text-blue-600 bg-blue-50 p-1.5 rounded-lg">info</span> Thông tin cơ bản
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Chức danh <span class="text-red-500">*</span></label>
+                  <input id="job-title" required class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3.5 text-base font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal" placeholder="VD: Senior Java Developer" />
+                </div>
+                
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Địa điểm điểm (Chi tiết)</label>
+                  <input id="job-location-detail" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" placeholder="Tòa nhà Keangnam..." />
+                </div>
+                
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Số Năm kinh nghiệm (YoE)</label>
+                  <input id="job-yoe" type="number" step="0.5" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" placeholder="VD: 2.5" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Lương tối thiểu</label>
+                  <input id="job-salaryFrom" type="number" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" placeholder="10000000" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Lương tối đa</label>
+                  <input id="job-salaryTo" type="number" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" placeholder="20000000" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Đơn vị tiền / Loại làm việc</label>
+                  <div class="flex gap-4">
+                    <select id="job-unit" class="w-1/3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all">
+                      <option value="VND">VND</option>
+                      <option value="USD">USD</option>
+                    </select>
+                    <select id="job-workTime" class="w-2/3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all">
+                      <option value="Toan thoi gian">Toàn thời gian</option>
+                      <option value="Ban thoi gian">Bán thời gian</option>
+                      <option value="Remote">Từ xa</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Vị trí Search / Trạng thái <span class="text-red-500">*</span></label>
+                  <div class="flex gap-4">
+                    <select id="job-location" class="w-2/3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all" required>
+                      <option value="">Thành phố</option>
+                      <option value="Hà Nội">Hà Nội</option>
+                      <option value="Hồ Chí Minh">Hồ Chí Minh</option>
+                      <option value="Đà Nẵng">Đà Nẵng</option>
+                      <option value="Remote">Remote</option>
+                    </select>
+                    <select id="job-status" class="w-1/3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all">
+                      <option value="ACTIVE" class="text-blue-600">ACTIVE</option>
+                      <option value="INACTIVE" class="text-slate-600">INACTIVE</option>
+                      <option value="CLOSED" class="text-red-600">CLOSED</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Hạn chót nộp hồ sơ (Deadline) <span class="text-red-500">*</span></label>
+                  <input type="datetime-local" id="job-deadline" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all" required>
+                </div>
+
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Danh mục ngành nghề</label>
+                  <select id="job-category" class="w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all">
+                    <option value="">-- Chọn danh mục --</option>
+                  </select>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Agent JD Writer Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 border-t-4 border-t-indigo-500">
+              <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-5 mb-8 gap-4">
+                <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-3 font-headline">
+                  <span class="material-symbols-outlined text-indigo-500 bg-indigo-50 p-1.5 rounded-lg">subject</span> Mô tả công việc (JD) <span class="text-red-500">*</span>
+                </h3>
+                
+                <button type="button" id="agent-generate" class="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-bold shadow-md shadow-indigo-500/20 transition-all hover:-translate-y-0.5">
+                  <span class="material-symbols-outlined text-lg animate-pulse">auto_awesome</span> AI Tự Động Soạn JD
+                </button>
+              </div>
+              
+              <div id="ai-context-box" class="hidden bg-indigo-50/50 border border-indigo-100 rounded-xl p-6 mb-6 transition-all duration-300">
+                <label class="block text-xs font-bold text-indigo-800 mb-3 uppercase tracking-widest font-label">Kỹ năng đặc biệt / Yêu cầu riêng cho AI (Tùy chọn)</label>
+                <textarea id="ai-context" class="w-full bg-white border border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-4 py-3 text-sm font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400" rows="2" placeholder="Ví dụ: Cần nhấn mạnh yêu cầu IELTS 6.5, kinh nghiệm Docker/K8s..."></textarea>
+                <div class="mt-4 flex justify-end gap-3">
+                  <button type="button" id="cancel-ai" class="px-5 py-2 text-sm font-bold text-slate-500 hover:bg-slate-100 rounded-lg transition-colors font-label">Đóng hộp thoại</button>
+                  <button type="button" id="execute-ai" class="bg-indigo-600 text-white px-6 py-2 text-sm font-bold font-label rounded-lg hover:bg-indigo-700 shadow-md transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">bolt</span> Phát Sinh Nội Dung
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between mt-6">
+                <h4 class="text-sm font-bold text-slate-800 font-headline tracking-widest flex items-center gap-2">JD (Markdown) <button type="button" id="toggle-preview-btn" class="ml-4 text-white bg-slate-800 hover:bg-slate-900 font-medium px-4 py-1.5 rounded-lg text-xs transition-colors shadow-sm cursor-pointer whitespace-nowrap"><span class="material-symbols-outlined text-[1rem] align-middle mr-1">preview</span>Xem trước</button></h4>
+              </div>
+              <textarea id="job-desc" required rows="14" class="mt-4 w-full bg-slate-50 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl px-5 py-5 text-sm font-mono text-slate-800 outline-none transition-all leading-relaxed" placeholder="Viết mô tả công việc (Hỗ trợ Markdown) hoặc dùng AI Agent để sinh tự động..."></textarea>
+              
+              <div id="jd-preview" class="mt-6 hidden rounded-2xl border border-blue-200 bg-blue-50 p-6 shadow-sm relative">
+                <div class="flex items-center justify-between mb-4 border-b border-blue-100 pb-3">
+                   <div class="flex items-center gap-2">
+                     <span class="material-symbols-outlined text-blue-600">visibility</span>
+                     <h4 class="text-sm font-bold text-blue-900 font-headline uppercase tracking-widest">Bản Preview</h4>
+                   </div>
+                   <button type="button" id="close-preview" class="text-blue-500 hover:text-blue-700 p-1.5 rounded bg-blue-100 hover:bg-blue-200 transition-colors"><span class="material-symbols-outlined text-[1rem] block">close</span></button>
+                </div>
+                <div id="jd-preview-content" class="space-y-4 text-sm text-slate-700 leading-relaxed font-body prose prose-slate max-w-none prose-ul:list-disc prose-ul:pl-5 prose-headings:font-bold prose-headings:text-slate-800 prose-li:my-1"></div>
+              </div>
+            </div>
+
+            <!-- Recruitment Rounds Config Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 border-t-4 border-t-emerald-500">
+              <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-100 pb-5 mb-6 gap-4">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-3 font-headline">
+                  <span class="material-symbols-outlined text-emerald-600 bg-emerald-50 p-1.5 rounded-lg">route</span> Quy trình tuyển dụng <span class="text-xs font-medium text-slate-400 ml-1">(Tối đa 3 vòng)</span>
+                </h3>
+                <button type="button" id="ai-suggest-rounds" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl font-bold text-sm shadow-md shadow-emerald-500/20 transition-all hover:-translate-y-0.5">
+                  <span class="material-symbols-outlined text-base">auto_awesome</span> AI Đề xuất vòng tuyển
+                </button>
+              </div>
+
+              <div id="rounds-container" class="space-y-3"></div>
+
+              <button type="button" id="add-round-btn" class="mt-4 flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 text-slate-600 rounded-xl font-bold text-sm transition-colors w-full justify-center">
+                <span class="material-symbols-outlined text-base">add_circle</span> Thêm vòng tuyển
+              </button>
+            </div>
+
+            <div class="flex justify-end gap-4 pb-12">
+              <a href="./jobs.html" class="px-8 py-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold rounded-xl transition-colors shadow-sm">Thoát</a>
+              <button id="save-btn" type="submit" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center gap-2 transition-colors shadow-md shadow-blue-500/20">
+                <span class="material-symbols-outlined">save</span> ${isEdit ? "Lưu Thay Đổi" : "Phát Hành Việc Làm"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    `;
+
+    const fTitle = document.getElementById("job-title");
+    const fLocDetail = document.getElementById("job-location-detail");
+    const fLocation = document.getElementById("job-location");
+    const fYoe = document.getElementById("job-yoe");
+    const fSalaryFrom = document.getElementById("job-salaryFrom");
+    const fSalaryTo = document.getElementById("job-salaryTo");
+    const fUnit = document.getElementById("job-unit");
+    const fWorkTime = document.getElementById("job-workTime");
+    const fStatus = document.getElementById("job-status");
+    const fDesc = document.getElementById("job-desc");
+    const fDeadline = document.getElementById("job-deadline");
+    const fCategory = document.getElementById("job-category");
+    const jdPreview = document.getElementById("jd-preview");
+    const jdPreviewContent = document.getElementById("jd-preview-content");
+
+    let existingRounds = null;
+    let existingRoundCount = null;
+    let existingCategoryId = null;
+    let categoriesList = [];
+
+    // ═══════════════════════════════════════
+    // Rounds Config Logic
+    // ═══════════════════════════════════════
+    const MAX_ROUNDS = 3;
+    let rounds = [{ roundIndex: 0, roundName: "Sàng lọc Hồ sơ (CV)" }];
+
+    function renderRounds() {
+      const container = document.getElementById("rounds-container");
+      container.innerHTML = rounds.map((r, i) => `
+        <div class="flex items-center gap-3 group">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">${i + 1}</div>
+          <input type="text" value="${r.roundName}" data-round-idx="${i}" 
+            class="round-name-input flex-1 bg-slate-50 border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 outline-none transition-all"
+            placeholder="Tên vòng tuyển" />
+          ${i === 0 ? '<div class="w-9"></div>' : `<button type="button" data-remove-round="${i}" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"><span class="material-symbols-outlined text-lg">close</span></button>`}
+        </div>
+      `).join("");
+
+      // Update add button state
+      const addBtn = document.getElementById("add-round-btn");
+      if (rounds.length >= MAX_ROUNDS) {
+        addBtn.disabled = true;
+        addBtn.classList.add("opacity-50", "cursor-not-allowed");
+        addBtn.classList.remove("hover:bg-slate-100");
+      } else {
+        addBtn.disabled = false;
+        addBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        addBtn.classList.add("hover:bg-slate-100");
+      }
+    }
+
+    // Event delegation for rounds
+    document.getElementById("rounds-container").addEventListener("input", (e) => {
+      if (e.target.classList.contains("round-name-input")) {
+        const idx = parseInt(e.target.dataset.roundIdx);
+        rounds[idx].roundName = e.target.value;
+      }
+    });
+
+    document.getElementById("rounds-container").addEventListener("click", (e) => {
+      const removeBtn = e.target.closest("[data-remove-round]");
+      if (removeBtn) {
+        const idx = parseInt(removeBtn.dataset.removeRound);
+        rounds.splice(idx, 1);
+        rounds.forEach((r, i) => r.roundIndex = i);
+        renderRounds();
+      }
+    });
+
+    document.getElementById("add-round-btn").addEventListener("click", () => {
+      if (rounds.length >= MAX_ROUNDS) return;
+      rounds.push({ roundIndex: rounds.length, roundName: "" });
+      renderRounds();
+      // Focus the new input
+      setTimeout(() => {
+        const inputs = document.querySelectorAll(".round-name-input");
+        inputs[inputs.length - 1]?.focus();
+      }, 50);
+    });
+
+    renderRounds();
+
+    // ═══════════════════════════════════════
+    // Load Categories
+    // ═══════════════════════════════════════
+    async function loadCategories() {
+      try {
+        const res = await api("/base/categories");
+        categoriesList = Array.isArray(res) ? res : (res?.data || res?.content || []);
+        categoriesList.filter(c => c.active !== false).forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat.id;
+          opt.textContent = cat.name;
+          fCategory.appendChild(opt);
+        });
+        if (existingCategoryId) fCategory.value = existingCategoryId;
+      } catch (err) {
+        console.warn("Could not load categories:", err);
+      }
+    }
+    loadCategories();
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderPreviewFromAgentData(data) {
+      if (!data) return;
+      const sections = [];
+      if (data.summary) sections.push(`<p>${escapeHtml(data.summary)}</p>`);
+      if (Array.isArray(data.responsibilities) && data.responsibilities.length) {
+        sections.push(`<h5 class="font-bold text-slate-800 mt-4 mb-2">Trách nhiệm công việc</h5>`);
+        sections.push(`<ul class="list-disc pl-5 space-y-1">${data.responsibilities.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`);
+      }
+      if (Array.isArray(data.requirements) && data.requirements.length) {
+        sections.push(`<h5 class="font-bold text-slate-800 mt-4 mb-2">Yêu cầu ứng viên</h5>`);
+        sections.push(`<ul class="list-disc pl-5 space-y-1">${data.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`);
+      }
+      if (Array.isArray(data.benefits) && data.benefits.length) {
+        sections.push(`<h5 class="font-bold text-slate-800 mt-4 mb-2">Quyền lợi</h5>`);
+        sections.push(`<ul class="list-disc pl-5 space-y-1">${data.benefits.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`);
+      }
+      if (Array.isArray(data.skills) && data.skills.length) {
+        sections.push(`<h5 class="font-bold text-slate-800 mt-4 mb-2">Kỹ năng</h5>`);
+        sections.push(`<div class="flex flex-wrap gap-2">${data.skills.map((s) => `<span class="px-2.5 py-1 rounded bg-blue-100 text-blue-700 text-xs font-bold">${escapeHtml(s)}</span>`).join("")}</div>`);
+      }
+      if (sections.length) {
+        jdPreview.classList.remove("hidden");
+        jdPreviewContent.innerHTML = sections.join("");
+      }
+    }
+
+    if (isEdit) {
+      async function loadJob() {
+        try {
+          const detail = await api(`/base/jobs/${jobId}`);
+          fTitle.value = detail.title || "";
+          fLocation.value = ["Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Remote"].includes(detail.location) ? detail.location : "";
+          fLocDetail.value = fLocation.value === detail.location ? "" : detail.location || "";
+          fYoe.value = detail.yoe || "";
+          fSalaryFrom.value = detail.salaryFrom || "";
+          fSalaryTo.value = detail.salaryTo || "";
+          fUnit.value = detail.unit || "VND";
+          fWorkTime.value = detail.workTime || "Toan thoi gian";
+          fStatus.value = detail.status || "ACTIVE";
+          fDesc.value = detail.description || "";
+
+          if (detail.deadline) {
+            fDeadline.value = detail.deadline.substring(0, 16);
+          } else {
+            const d = new Date(); d.setDate(d.getDate() + 30);
+            fDeadline.value = d.toISOString().substring(0, 16);
+          }
+
+          if (detail.rounds && detail.rounds.length > 0) {
+            existingRounds = detail.rounds;
+            existingRoundCount = detail.roundCount;
+            rounds = detail.rounds.map((r, i) => ({ roundIndex: r.roundIndex ?? i, roundName: r.roundName || `Vòng ${i+1}` }));
+            renderRounds();
+          }
+          if (detail.categoryId) {
+            existingCategoryId = detail.categoryId;
+            if (fCategory.querySelector(`option[value="${detail.categoryId}"]`)) {
+              fCategory.value = detail.categoryId;
+            }
+          }
+
+          // Populate Metadata
+          document.getElementById("metadata-banner").classList.remove("hidden");
+          if (detail.applyUrl) {
+            const pubLink = document.getElementById("public-link");
+            pubLink.href = `../candidate/jobs.html?keyword=${encodeURIComponent(detail.title)}`;
+          }
+
+          document.getElementById("meta-status").textContent = detail.status;
+          const statusDot = document.getElementById("meta-status-dot");
+          if (detail.status === "ACTIVE") {
+            statusDot.classList.add("bg-green-500", "shadow-[0_0_8px_rgba(34,197,94,0.6)]");
+            document.getElementById("meta-status").classList.add("text-green-400");
+          } else if (detail.status === "INACTIVE") {
+            statusDot.classList.add("bg-slate-400");
+            document.getElementById("meta-status").classList.add("text-slate-400");
+          } else {
+            statusDot.classList.add("bg-red-500");
+            document.getElementById("meta-status").classList.add("text-red-400");
+          }
+
+          document.getElementById("meta-created").textContent = new Date(detail.createdAt).toLocaleString();
+          document.getElementById("meta-updated").textContent = detail.updatedAt ? new Date(detail.updatedAt).toLocaleString() : "--";
+
+          // Assuming apply count exists in some way (or just placeholder for future API extension)
+          document.getElementById("meta-apply-count").textContent = detail.applyCount || "0";
+
+        } catch (error) {
+          showToast("error", "Lỗi đọc thông tin: " + error.message);
+        }
+      }
+      loadJob();
+    } else {
+      const d = new Date(); d.setDate(d.getDate() + 30);
+      fDeadline.value = d.toISOString().substring(0, 16);
+    }
+
+    // Toggle Preview logic
+    const togglePreviewBtn = document.getElementById("toggle-preview-btn");
+    const closePreviewBtn = document.getElementById("close-preview");
+
+    function refreshMarkdownPreview() {
+      if (!fDesc.value.trim()) {
+        jdPreviewContent.innerHTML = "<p class='text-slate-400 italic'>Chưa có nội dung để preview...</p>";
+        return;
+      }
+      jdPreviewContent.innerHTML = marked.parse(fDesc.value);
+    }
+
+    togglePreviewBtn.addEventListener("click", () => {
+      jdPreview.classList.remove("hidden");
+      refreshMarkdownPreview();
+      // scroll logic
+      setTimeout(() => jdPreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+    });
+
+    closePreviewBtn.addEventListener("click", () => {
+      jdPreview.classList.add("hidden");
+    });
+
+    const btnGenerate = document.getElementById("agent-generate");
+    const aiBox = document.getElementById("ai-context-box");
+    const aiContext = document.getElementById("ai-context");
+    const btnCancelAi = document.getElementById("cancel-ai");
+    const btnExecuteAi = document.getElementById("execute-ai");
+
+    btnGenerate.addEventListener("click", () => {
+      aiBox.classList.remove("hidden");
+      aiContext.focus();
+    });
+
+    btnCancelAi.addEventListener("click", () => {
+      aiBox.classList.add("hidden");
+      aiContext.value = "";
+    });
+
+    btnExecuteAi.addEventListener("click", async () => {
+      if (!fTitle.value.trim()) {
+        showToast("warning", "Hãy nhập Chức danh trước để AI tạo JD");
+        fTitle.focus();
+        return;
+      }
+
+      try {
+        showSpinner(btnExecuteAi, true);
+        // Resolve industry from selected category
+        const selectedCat = categoriesList.find(c => c.id === fCategory.value);
+        const industryName = selectedCat?.name || "Công nghệ thông tin";
+
+        const payload = {
+          businessId: user?.businessId || null,
+          jobId: jobId || null,
+          existingDescription: fDesc.value.trim() || null,
+          keyword: fTitle.value.trim(),
+          level: fYoe.value ? (Number(fYoe.value) > 5 ? "Lead" : Number(fYoe.value) > 2 ? "Senior" : "Junior") : "Mid-level",
+          jobType: fWorkTime.value.replace("_", " ") || "Full-time",
+          industry: industryName,
+          additionalRequirements: aiContext.value.trim() || null,
+          salaryRange: (fSalaryFrom.value && fSalaryTo.value) ? `${fSalaryFrom.value} - ${fSalaryTo.value} ${fUnit.value}` : "Sẽ thỏa thuận",
+          location: fLocation.value || fLocDetail.value.trim() || "Chưa xác định",
+          language: "vi"
+        };
+        const rawResponse = await api("/api/agent/jd/generate", {
+          method: "POST",
+          body: payload
+        });
+
+        const data = rawResponse.data || rawResponse;
+
+        let md = `## ${data.title || "Mô tả công việc"}\n\n${data.summary || ""}\n\n`;
+        if (data.responsibilities) md += `### Trách nhiệm công việc\n${data.responsibilities.map(r => `- ${r}`).join('\\n')}\n\n`;
+        if (data.requirements) md += `### Yêu cầu ứng viên\n${data.requirements.map(r => `- ${r}`).join('\\n')}\n\n`;
+        if (data.benefits) md += `### Quyền lợi\n${data.benefits.map(r => `- ${r}`).join('\\n')}\n\n`;
+        if (data.skills) md += `### Kỹ năng chuyên môn\n${data.skills.map(r => `- ${r}`).join('\\n')}\n\n`;
+
+        fDesc.value = md.trim();
+        if (data.title && !fTitle.value.trim()) {
+          fTitle.value = data.title;
+        }
+
+        // Auto-fill suggested rounds if available
+        if (data.suggestedRounds && Array.isArray(data.suggestedRounds) && data.suggestedRounds.length > 0) {
+          rounds = data.suggestedRounds.map((sr, i) => ({
+            roundIndex: sr.roundIndex ?? i,
+            roundName: sr.roundName || `Vòng ${i + 1}`
+          })).slice(0, MAX_ROUNDS);
+          renderRounds();
+          showToast("success", `AI đề xuất ${rounds.length} vòng tuyển dụng`);
+        }
+        renderPreviewFromAgentData(data);
+        showToast("success", "Đã tạo JD bằng AI Agent!");
+        aiBox.classList.add("hidden");
+      } catch (err) {
+        showToast("error", "Lỗi Agent JD: " + err.message);
+      } finally {
+        showSpinner(btnExecuteAi, false);
+      }
+    });
+
+    document.getElementById("job-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const combinedLocation = fLocation.value && fLocDetail.value
+        ? `${fLocDetail.value}, ${fLocation.value}`
+        : (fLocDetail.value || fLocation.value);
+
+      // Build rounds from UI state
+      const submittedRounds = rounds.map((r, i) => ({
+        roundIndex: i,
+        roundName: r.roundName?.trim() || `Vòng ${i + 1}`
+      }));
+
+      const payload = {
+        title: fTitle.value.trim(),
+        description: fDesc.value.trim(),
+        yoe: fYoe.value ? Number(fYoe.value) : null,
+        salaryFrom: fSalaryFrom.value ? Number(fSalaryFrom.value) : null,
+        salaryTo: fSalaryTo.value ? Number(fSalaryTo.value) : null,
+        unit: fUnit.value,
+        location: combinedLocation,
+        workTime: fWorkTime.value,
+        status: fStatus.value,
+        deadline: document.getElementById("job-deadline").value ? new Date(document.getElementById("job-deadline").value).toISOString() : null,
+        categoryId: fCategory.value || null,
+        roundCount: submittedRounds.length,
+        rounds: submittedRounds
+      };
+
+      try {
+        showSpinner(document.getElementById("save-btn"), true);
+        if (isEdit) {
+          await api(`/base/jobs/${jobId}`, { method: "PUT", body: payload });
+          showToast("success", "Cập nhật thành công!");
+        } else {
+          await api("/base/jobs", { method: "POST", body: payload });
+          showToast("success", "Tạo thành công!");
+          setTimeout(() => window.location.href = "./jobs.html", 1000);
+        }
+      } catch (err) {
+        showToast("error", "Lỗi cập nhật: " + err.message);
+      } finally {
+        showSpinner(document.getElementById("save-btn"), false);
+      }
+    });
+
+    // ═══════════════════════════════════════
+    // AI Suggest Rounds (standalone)
+    // ═══════════════════════════════════════
+    document.getElementById("ai-suggest-rounds").addEventListener("click", async () => {
+      if (!fTitle.value.trim()) {
+        showToast("warning", "Hãy nhập Chức danh trước để AI đề xuất vòng tuyển");
+        fTitle.focus();
+        return;
+      }
+      const btn = document.getElementById("ai-suggest-rounds");
+      try {
+        showSpinner(btn, true);
+        const selectedCat = categoriesList.find(c => c.id === fCategory.value);
+        const industryName = selectedCat?.name || "Công nghệ thông tin";
+        const payload = {
+          businessId: user?.businessId || null,
+          keyword: fTitle.value.trim(),
+          level: fYoe.value ? (Number(fYoe.value) > 5 ? "Lead" : Number(fYoe.value) > 2 ? "Senior" : "Junior") : "Mid-level",
+          jobType: fWorkTime.value.replace("_", " ") || "Full-time",
+          industry: industryName,
+          salaryRange: "Thỏa thuận",
+          location: fLocation.value || "Chưa xác định",
+          language: "vi"
+        };
+        const rawResponse = await api("/api/agent/jd/generate", { method: "POST", body: payload });
+        const data = rawResponse.data || rawResponse;
+        if (data.suggestedRounds && data.suggestedRounds.length > 0) {
+          rounds = data.suggestedRounds.map((sr, i) => ({
+            roundIndex: sr.roundIndex ?? i,
+            roundName: sr.roundName || `Vòng ${i + 1}`
+          })).slice(0, MAX_ROUNDS);
+          renderRounds();
+          showToast("success", `AI đề xuất ${rounds.length} vòng tuyển dụng!`);
+        } else {
+          showToast("info", "AI không trả về gợi ý vòng tuyển. Hãy cấu hình thủ công.");
+        }
+      } catch (err) {
+        showToast("error", "Lỗi AI đề xuất: " + err.message);
+      } finally {
+        showSpinner(btn, false);
+      }
+    });
+  </script>
+</body>
+
+</html>

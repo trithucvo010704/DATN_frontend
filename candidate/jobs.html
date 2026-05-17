@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá Việc Làm - VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface text-on-surface flex flex-col min-h-screen">
+  <!-- Top NavBar -->
+  <div id="candidate-nav"></div>
+
+  <main class="flex-1 max-w-7xl mx-auto px-6 md:px-12 py-10 grid grid-cols-12 gap-10 w-full">
+    <!-- Sidebar: Filters -->
+    <aside class="col-span-12 lg:col-span-3">
+      <div
+        class="bg-surface-container-lowest rounded-xl p-6 flex flex-col gap-8 shadow-[0px_20px_40px_rgba(25,28,29,0.06)] sticky top-28">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-lg font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">filter_alt</span> Lọc Kết Quả
+          </h2>
+          <button type="button" id="clear-filters"
+            class="text-xs font-label uppercase tracking-wider text-secondary hover:text-primary transition-colors">Bỏ
+            Lọc</button>
+        </div>
+
+        <form id="filter-form" class="space-y-8">
+          <!-- Keyword Filter -->
+          <div class="space-y-4">
+            <label class="font-headline text-sm font-bold text-on-surface">Từ khóa / Vị trí</label>
+            <div class="relative">
+              <span
+                class="material-symbols-outlined text-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+              <input id="keyword-input"
+                class="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg pl-10 pr-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                placeholder="Java, UX/UI, Sale..." />
+            </div>
+          </div>
+
+          <!-- Location Filter -->
+          <div class="space-y-4">
+            <label class="font-headline text-sm font-bold text-on-surface">Địa điểm</label>
+            <div class="relative">
+              <span
+                class="material-symbols-outlined text-outline absolute left-3 top-1/2 -translate-y-1/2">location_on</span>
+              <input id="location-input"
+                class="w-full bg-surface-container-low border border-outline-variant/50 rounded-lg pl-10 pr-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
+                placeholder="Hà Nội, TP.HCM..." />
+            </div>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="space-y-4">
+            <label class="font-headline text-sm font-bold text-on-surface">Danh mục</label>
+            <div id="category-filter-list" class="flex flex-col gap-3 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+                  name="categoryId" value="" checked />
+                <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">Tất cả</span>
+              </label>
+              <!-- Categories will be injected here -->
+            </div>
+          </div>
+
+          <!-- WorkType Filter -->
+          <div class="space-y-4">
+            <label class="font-headline text-sm font-bold text-on-surface">Hình thức làm việc</label>
+            <div class="flex flex-col gap-3">
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+                  name="workTime" value="" checked />
+                <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">Tất
+                  cả</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+                  name="workTime" value="Full-time" />
+                <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">Toàn
+                  thời gian (Full-time)</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+                  name="workTime" value="Part-time" />
+                <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">Bán
+                  thời gian (Part-time)</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+                  name="workTime" value="Remote" />
+                <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">Từ xa
+                  (Remote)</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 bg-primary text-on-primary font-headline font-bold rounded-lg hover:bg-primary-container transition-all flex justify-center items-center gap-2">
+            Áp dụng
+          </button>
+        </form>
+
+        <div class="pt-4 border-t border-surface-container-high hidden lg:block">
+          <img class="w-full h-48 object-cover rounded-lg mb-4" data-alt="professional workspace placeholder"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmQiZPbltyiH5gicGEOobhvgXHNoLiih1r0sgNXa6Ym-kNmea7KiBsEYtqzagDK2kFehXeldV3Fr07bwb7bmb1jAcB2__FGip_gKmbBz7wganq_6E11XXO_k1n-khjhJCWyf6T5FnfoQdWtNiC17u0dMLHh_EGdYwhlTIh-tjar7oSY8yJiDxnp7iicmPLeDBcwr8ZnsrHSNamSMjeuZRX3KcwxUpb7q7KB0moqFgg_HTAzIJIF5Krky4HZlROjRvTpUiu5gcROSNU" />
+          <p class="text-xs text-secondary italic font-body">Hàng ngàn cơ hội cập nhật mỗi ngày. Hãy apply ngay khi bạn
+            thấy phù hợp!</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content: Job List -->
+    <section class="col-span-12 lg:col-span-9 flex flex-col min-w-0">
+      <div class="flex flex-col gap-6 flex-1">
+        <!-- Header Actions -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
+          <div>
+            <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">Khám phá cơ hội
+              việc làm</h1>
+            <p class="text-base text-on-surface-variant font-medium mt-1">
+              Tìm thấy <span id="result-count" class="font-bold text-primary">0</span> vị trí phù hợp với tiêu chí của
+              bạn
+            </p>
+          </div>
+          <div
+            class="flex items-center gap-3 bg-surface-container-low px-4 py-2 rounded-lg border border-outline-variant/30">
+            <span class="text-xs font-label text-secondary uppercase tracking-widest font-bold">Sắp xếp:</span>
+            <select
+              class="bg-transparent border-none text-sm font-body text-on-surface focus:ring-0 font-medium cursor-pointer outline-none">
+              <option>Mới nhất</option>
+              <option>Cập nhật gần đây</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="loading" class="py-20 flex justify-center w-full">
+          <div class="flex items-center gap-3 text-on-surface-variant font-bold text-lg">
+            <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span> Đang tải
+            dữ liệu...
+          </div>
+        </div>
+
+        <!-- Job List Container -->
+        <div id="job-list" class="space-y-4"></div>
+
+        <!-- Pagination -->
+        <div class="flex flex-col items-center justify-center pt-8 mt-auto pb-8">
+          <nav class="flex items-center gap-2">
+            <button id="prev-page"
+              class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-secondary hover:border-primary hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <span id="page-indicator" class="px-4 font-bold text-on-surface">1 / 1</span>
+            <button id="next-page"
+              class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-secondary hover:border-primary hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#f8f9fa] dark:bg-slate-950 w-full py-12 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-4">
+        <span class="font-headline font-bold text-slate-400">VTT Careers</span>
+        <p class="font-inter text-xs tracking-wider uppercase text-slate-500">© 2026 VTT Careers Team. All rights
+          reserved.</p>
+      </div>
+      <div class="flex flex-wrap md:justify-end gap-x-8 gap-y-4">
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Chính sách bảo mật</a>
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Điều khoản</a>
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Hỗ trợ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { renderCandidateNav, showToast } from "../shared/ui.js";
+    import { formatCurrency, timeAgo } from "../shared/utils.js";
+
+    document.getElementById("candidate-nav").innerHTML = renderCandidateNav("jobs");
+
+    const params = new URLSearchParams(window.location.search);
+    const form = document.getElementById("filter-form");
+    const kwInput = document.getElementById("keyword-input");
+    const locInput = document.getElementById("location-input");
+    const workTimeInputs = document.getElementsByName("workTime");
+    const clearBtn = document.getElementById("clear-filters");
+
+    kwInput.value = params.get("keyword") || "";
+    locInput.value = params.get("location") || "";
+
+    let wTimeParam = params.get("workTime") || "";
+    if (wTimeParam) {
+      for (const rad of workTimeInputs) {
+        if (rad.value === wTimeParam) rad.checked = true;
+      }
+    }
+
+    const PAGE_SIZE = 8;
+    let page = Number(params.get("page") || 1);
+
+    async function applyFilter() {
+      document.getElementById("loading").style.display = 'flex';
+      document.getElementById("job-list").innerHTML = '';
+
+      const kw = kwInput.value.trim();
+      const loc = locInput.value.trim();
+      let selectedWt = "";
+      for (const rad of workTimeInputs) {
+        if (rad.checked) selectedWt = rad.value;
+      }
+      
+      const catInputs = document.getElementsByName("categoryId");
+      let selectedCat = "";
+      for (const rad of catInputs) {
+        if (rad.checked) selectedCat = rad.value;
+      }
+
+      // Update URL
+      const np = new URLSearchParams();
+      if (kw) np.set("keyword", kw);
+      if (loc) np.set("location", loc);
+      if (selectedWt) np.set("workTime", selectedWt);
+      if (selectedCat) np.set("categoryId", selectedCat);
+      np.set("page", String(page));
+      window.history.replaceState({}, "", `${window.location.pathname}?${np.toString()}`);
+
+      try {
+        let res = await api(`/base/jobs/public?${np.toString()}&limit=${PAGE_SIZE}`, { auth: false }) || {};
+        const view = res.data || res.content || (Array.isArray(res) ? res : []);
+        const totalElements = res.totalElements || res.total || view.length;
+        const totalPages = res.totalPages || res.last_page || Math.max(1, Math.ceil(totalElements / PAGE_SIZE));
+
+        document.getElementById("loading").style.display = 'none';
+
+        document.getElementById("result-count").textContent = totalElements;
+        document.getElementById("page-indicator").textContent = `${page} / ${totalPages}`;
+        document.getElementById("prev-page").disabled = page <= 1;
+        document.getElementById("next-page").disabled = page >= totalPages;
+
+        const jobList = document.getElementById("job-list");
+        if (!view.length) {
+          jobList.innerHTML = `
+            <div class="w-full py-20 text-center border-2 border-dashed border-outline-variant/60 rounded-3xl bg-surface-container-lowest shadow-[0px_4px_12px_rgba(25,28,29,0.03)] my-8">
+              <span class="material-symbols-outlined text-outline text-5xl mx-auto mb-4 opacity-70">search_off</span>
+              <h3 class="text-xl font-extrabold text-on-surface font-headline">Không tìm thấy kết quả</h3>
+              <p class="text-on-surface-variant font-medium mt-2 max-w-sm mx-auto">Vui lòng thử điều chỉnh lại bộ lọc hoặc từ khóa tìm kiếm.</p>
+            </div>
+          `;
+        } else {
+          jobList.innerHTML = view.map(job => {
+            const detailParams = new URLSearchParams();
+            if (job.applyUrl) detailParams.set("slug", job.applyUrl);
+            if (job.id) detailParams.set("id", job.id);
+
+            let basePath = window.location.pathname;
+            let targetFile = "job-detail";
+            if (basePath.endsWith('.html')) {
+              targetFile = "job-detail.html";
+            }
+
+            if (!basePath.endsWith('/')) {
+              const parts = basePath.split('/');
+              const last = parts[parts.length - 1];
+              if (last.includes('.')) {
+                parts.pop();
+              } else if (last === 'candidate') {
+                // ignore
+              } else {
+                const pages = ['index', 'jobs', 'job-detail', 'about'];
+                if (pages.includes(last)) parts.pop();
+              }
+              basePath = parts.join('/') + '/';
+            }
+            if (!basePath.endsWith('/')) basePath += '/';
+            const detailHref = basePath + targetFile + "?" + detailParams.toString();
+
+            return `
+            <div class="group bg-surface-container-lowest rounded-xl p-6 transition-all duration-300 hover:bg-primary-fixed/30 flex flex-col md:flex-row md:items-center gap-6 border border-outline-variant/30 shadow-[0px_4px_12px_rgba(25,28,29,0.03)] hover:shadow-[0px_12px_24px_rgba(25,28,29,0.06)] hover:border-outline-variant/50 hover:-translate-y-0.5">
+              <div class="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center border border-outline-variant/30 flex-shrink-0 group-hover:bg-primary-container group-hover:text-primary transition-colors text-outline">
+                <span class="material-symbols-outlined text-3xl">domain</span>
+              </div>
+              
+              <div class="flex-grow space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-primary text-xs font-label font-extrabold bg-primary-fixed/50 px-2 py-0.5 rounded tracking-wide">${job.businessId || "VTT CAREERS"}</span>
+                  ${job.status === 'HOT' ? '<span class="bg-error-container text-on-error-container text-[10px] font-label font-bold uppercase tracking-wider px-2 py-0.5 rounded">Hot Job</span>' : ''}
+                </div>
+                <h3 class="font-headline text-xl font-bold text-on-surface leading-tight mt-1 line-clamp-1 group-hover:text-primary transition-colors">${job.title || "Vị trí tuyển dụng"}</h3>
+                
+                <div class="flex flex-wrap items-center gap-y-2 gap-x-5 text-sm text-secondary font-medium pt-2">
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">location_on</span><span>${job.location || "Toàn quốc"}</span></div>
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">payments</span><span class="font-extrabold text-primary">${formatCurrency(job.salaryFrom, job.salaryTo, job.unit)}</span></div>
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">work</span><span>${job.workTime || "Full-time"}</span></div>
+                  <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">schedule</span><span>${timeAgo(job.publishedAt || job.createdAt)}</span></div>
+                </div>
+              </div>
+              
+              <div class="flex flex-row md:flex-col items-center gap-3">
+                <a href="${detailHref}" class="w-full md:w-32 py-2.5 bg-primary text-on-primary font-headline text-center font-bold rounded-lg hover:bg-primary-container transition-all">Chi tiết</a>
+              </div>
+            </div>
+          `;
+          }).join("");
+        }
+      } catch (err) {
+        document.getElementById("loading").style.display = 'none';
+        showToast("error", "Lỗi tải dữ liệu: " + err.message);
+      }
+    }
+
+    function onFilterSubmit(e) {
+      e.preventDefault();
+      page = 1;
+      applyFilter();
+    }
+
+    form.addEventListener("submit", onFilterSubmit);
+
+    clearBtn.addEventListener("click", () => {
+      kwInput.value = "";
+      locInput.value = "";
+      for (const rad of workTimeInputs) {
+        if (rad.value === "") rad.checked = true;
+      }
+      const catInputs = document.getElementsByName("categoryId");
+      for (const rad of catInputs) {
+        if (rad.value === "") rad.checked = true;
+      }
+      form.dispatchEvent(new Event("submit"));
+    });
+
+    document.getElementById("prev-page").addEventListener("click", () => { page -= 1; applyFilter(); });
+    document.getElementById("next-page").addEventListener("click", () => { page += 1; applyFilter(); });
+
+    async function loadCategories() {
+      try {
+        const res = await api('/base/categories/public', { auth: false });
+        const categories = res.data || [];
+        const catList = document.getElementById("category-filter-list");
+        
+        let cParam = params.get("categoryId") || "";
+        
+        const html = categories.map(cat => `
+          <label class="flex items-center gap-3 cursor-pointer group">
+            <input class="w-5 h-5 rounded border-outline-variant text-primary focus:ring-primary/20" type="radio"
+              name="categoryId" value="${cat.id}" ${cParam === cat.id ? 'checked' : ''} />
+            <span class="text-sm font-body text-on-surface-variant group-hover:text-primary transition-colors">${cat.name}</span>
+          </label>
+        `).join('');
+        
+        // append to the default "Tất cả" option
+        catList.innerHTML += html;
+      } catch (err) {
+        console.error("Failed to load categories", err);
+      }
+    }
+
+    async function boot() {
+      await loadCategories();
+      applyFilter();
+    }
+
+    boot();
+  </script>
+</body>
+
+</html>

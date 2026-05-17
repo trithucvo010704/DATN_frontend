@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết công việc & Ứng tuyển | VTT Careers</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="../assets/app.css" />
+  <style>
+    .jd-content h2,
+    .jd-content h3 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      color: var(--tw-color-on-surface);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .jd-content h3::before {
+      content: '';
+      display: block;
+      width: 0.5rem;
+      height: 2rem;
+      background-color: var(--tw-color-primary);
+      border-radius: 9999px;
+    }
+
+    .jd-content ul {
+      list-style-type: none;
+      padding-left: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--tw-color-on-surface-variant);
+      font-size: 1.125rem;
+    }
+
+    .jd-content li {
+      margin-bottom: 0.75rem;
+      line-height: 1.7;
+      position: relative;
+    }
+
+    .jd-content li::before {
+      content: '•';
+      color: var(--tw-color-primary);
+      position: absolute;
+      left: -1.5rem;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .jd-content p {
+      line-height: 1.8;
+      color: var(--tw-color-on-surface-variant);
+      margin-bottom: 1.5rem;
+      font-size: 1.125rem;
+    }
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface flex flex-col min-h-screen">
+
+  <div id="candidate-nav"></div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl mx-auto px-6 py-12 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 w-full">
+    <!-- Left Column: Job Details (8 Columns) -->
+    <article class="lg:col-span-7 xl:col-span-8 flex flex-col">
+      <header class="mb-10">
+        <nav class="mb-6 flex items-center gap-2 text-secondary text-sm font-label font-bold uppercase tracking-wide">
+          <a class="hover:text-primary transition-colors" href="./jobs.html">Việc làm</a>
+          <span class="material-symbols-outlined text-sm">chevron_right</span>
+          <span class="text-primary" id="breadcrumb-title">Đang cập nhật...</span>
+        </nav>
+
+        <h1 id="job-title"
+          class="text-4xl md:text-5xl font-extrabold text-on-surface mb-6 tracking-tight font-headline">Đang tải...</h1>
+
+        <div class="flex flex-wrap gap-4 items-center font-body">
+          <span
+            class="bg-surface-container-high px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 border border-outline-variant/30 text-on-surface-variant shadow-sm">
+            <span class="material-symbols-outlined text-lg">location_on</span>
+            <span id="job-location">Đang cập nhật</span>
+          </span>
+          <span
+            class="bg-surface-container-high px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 border border-outline-variant/30 text-on-surface-variant shadow-sm">
+            <span class="material-symbols-outlined text-lg">schedule</span>
+            <span id="job-workTime">Đang cập nhật</span>
+          </span>
+          <span
+            class="bg-primary-fixed/30 border border-primary-fixed px-4 py-2 rounded-full text-sm font-extrabold flex items-center gap-2 text-primary shadow-sm">
+            <span class="material-symbols-outlined text-lg">payments</span>
+            <span id="job-salary">Lương thỏa thuận</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- JD Content (Dynamic) -->
+      <section
+        class="jd-content font-body flex-1 bg-surface-container-lowest rounded-3xl p-8 shadow-[0px_12px_24px_rgba(25,28,29,0.06)] border border-outline-variant/30"
+        id="job-desc">
+        <div class="py-20 flex justify-center w-full">
+          <div class="flex items-center gap-3 text-on-surface-variant font-bold text-lg">
+            <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span> Đang tải
+            chi tiết công việc...
+          </div>
+        </div>
+      </section>
+
+      <!-- Comments Section -->
+      <section class="mt-8 bg-surface-container-lowest rounded-3xl p-8 shadow-[0px_12px_24px_rgba(25,28,29,0.06)] border border-outline-variant/30 font-body">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-extrabold font-headline text-on-surface flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-3xl">forum</span>
+            Hỏi đáp tuyển dụng
+          </h2>
+          <span id="comments-count" class="bg-primary/10 text-primary text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[14px]">chat_bubble</span>
+            <span id="comments-count-num">0</span> câu hỏi
+          </span>
+        </div>
+        <p class="text-sm text-on-surface-variant mb-6 -mt-2">Đặt câu hỏi và nhận phản hồi tức thì từ trợ lý AI của VTT Careers</p>
+
+        <!-- Comment Form (đặt trước để user thấy ngay) -->
+        <div class="bg-gradient-to-br from-surface-container-low to-surface-container rounded-2xl border border-outline-variant/20 p-6 mb-8">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-primary text-xl">edit_note</span>
+            <h3 class="font-bold text-on-surface">Đặt câu hỏi cho vị trí này</h3>
+          </div>
+          <form id="comment-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input id="comment-name" type="text" placeholder="Tên của bạn *" required class="w-full bg-surface border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all" />
+              <input id="comment-email" type="email" placeholder="Email (không hiển thị công khai) *" required class="w-full bg-surface border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all" />
+            </div>
+            <textarea id="comment-content" placeholder="Ví dụ: Vị trí này yêu cầu kinh nghiệm bao lâu? Có hỗ trợ remote không?..." required rows="3" class="w-full bg-surface border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm font-medium outline-none resize-none transition-all"></textarea>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">auto_awesome</span> AI sẽ phản hồi tức thì</span>
+              <button id="btn-submit-comment" type="submit" class="bg-primary hover:bg-primary/90 text-on-primary px-6 py-2.5 rounded-xl font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 text-sm hover:-translate-y-0.5 active:scale-95">
+                Gửi câu hỏi <span class="material-symbols-outlined text-[18px]">send</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 mb-6">
+          <div class="h-px flex-1 bg-outline-variant/30"></div>
+          <span class="text-xs text-secondary font-bold uppercase tracking-wider">Các câu hỏi gần đây</span>
+          <div class="h-px flex-1 bg-outline-variant/30"></div>
+        </div>
+
+        <!-- Comment List -->
+        <div id="comments-list" class="space-y-0">
+          <div class="text-center py-8">
+            <span class="material-symbols-outlined text-4xl text-outline/40 mb-2">forum</span>
+            <p class="text-secondary text-sm">Chưa có câu hỏi nào. Hãy là người đầu tiên!</p>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <!-- Right Column: Apply Form (4 Columns) -->
+    <aside class="lg:col-span-5 xl:col-span-4">
+      <div class="sticky top-28 space-y-6">
+        <div
+          class="bg-surface-container-lowest rounded-3xl shadow-[0px_20px_40px_rgba(25,28,29,0.08)] border border-outline-variant/30 p-8 overflow-hidden relative">
+          <!-- Accent Gradient -->
+          <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary to-primary-container"></div>
+
+          <h2 class="text-2xl font-extrabold mb-2 font-headline text-on-surface">Nộp hồ sơ ngay</h2>
+          <p
+            class="text-on-surface-variant text-sm mb-8 font-medium bg-surface-container-low p-3 rounded-lg border border-outline-variant/20 tracking-wide">
+            Hoàn thành thông tin dưới đây để ứng tuyển vị trí này.
+          </p>
+
+          <form id="apply-form" class="space-y-6 font-body">
+            <!-- Name Field -->
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 tracking-[0.1em] uppercase font-label">Họ và
+                tên <span class="text-error">*</span></label>
+              <input id="candidate-name"
+                class="w-full bg-surface-container-low border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3.5 transition-all text-sm font-bold text-on-surface outline-none placeholder:font-medium placeholder:text-outline/70"
+                placeholder="Nguyễn Văn A" required type="text" />
+            </div>
+
+            <!-- Email Field -->
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 tracking-[0.1em] uppercase font-label">Email
+                <span class="text-error">*</span></label>
+              <input id="candidate-email"
+                class="w-full bg-surface-container-low border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3.5 transition-all text-sm font-bold text-on-surface outline-none placeholder:font-medium placeholder:text-outline/70"
+                placeholder="example@email.com" required type="email" />
+            </div>
+
+            <!-- Phone Field -->
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 tracking-[0.1em] uppercase font-label">Số điện
+                thoại <span class="text-error">*</span></label>
+              <input id="candidate-phone"
+                class="w-full bg-surface-container-low border border-outline-variant/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3.5 transition-all text-sm font-bold text-on-surface outline-none placeholder:font-medium placeholder:text-outline/70"
+                placeholder="0901 234 567" required type="tel" />
+            </div>
+
+            <!-- CV Upload -->
+            <div>
+              <label class="block text-xs font-bold text-on-surface mb-2 tracking-[0.1em] uppercase font-label">Tải lên
+                CV (PDF) <span class="text-error">*</span></label>
+              <div class="relative group" id="cv-upload-container">
+                <input id="candidate-cv" accept=".pdf"
+                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" required type="file" />
+                <div id="cv-upload-ui"
+                  class="w-full bg-surface-container-low border-2 border-dashed border-outline-variant/50 group-hover:border-primary text-secondary tracking-wide group-hover:bg-primary/5 rounded-xl p-6 transition-all text-center">
+                  <span
+                    class="material-symbols-outlined text-4xl text-outline mb-2 group-hover:text-primary transition-colors">cloud_upload</span>
+                  <p class="text-sm font-bold text-on-surface">Kéo thả hoặc Click để tải lên</p>
+                  <p class="text-xs text-secondary mt-1 tracking-wide font-medium">Dung lượng tối đa 10MB</p>
+                </div>
+
+                <div id="cv-preview-ui"
+                  class="hidden relative z-20 w-full bg-primary-fixed/20 border border-primary/30 rounded-xl p-4 flex items-center justify-between">
+                  <div class="flex items-center gap-3 overflow-hidden">
+                    <div
+                      class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center shrink-0 shadow-sm border border-outline-variant/50">
+                      <span class="material-symbols-outlined text-error text-2xl">picture_as_pdf</span>
+                    </div>
+                    <div class="truncate pr-4">
+                      <p id="cv-filename" class="text-sm font-bold text-on-surface truncate">filename.pdf</p>
+                      <p id="cv-filesize" class="text-xs text-secondary mt-0.5 tracking-wide">2.4 MB</p>
+                    </div>
+                  </div>
+                  <button type="button" id="btn-remove-cv"
+                    class="w-8 h-8 rounded-full bg-surface hover:bg-error-container hover:text-on-error-container flex items-center justify-center text-outline transition-colors shrink-0 shadow-sm border border-outline-variant/50 cursor-pointer"
+                    title="Xóa file">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="submit-btn"
+              class="w-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold py-4 rounded-xl shadow-[0px_8px_16px_rgba(0,93,167,0.2)] hover:shadow-[0px_12px_20px_rgba(0,93,167,0.3)] hover:-translate-y-0.5 active:scale-95 transition-all text-lg flex justify-center items-center gap-2"
+              type="submit">
+              Gửi hồ sơ ứng tuyển <span class="material-symbols-outlined">rocket_launch</span>
+            </button>
+
+            <p class="text-center text-[10px] text-secondary uppercase tracking-[0.15em] font-label mt-4">
+              <span class="material-symbols-outlined text-[12px] align-middle mr-1">lock</span> Thông tin được bảo mật
+            </p>
+          </form>
+        </div>
+
+        <!-- Info Card -->
+        <div
+          class="p-6 bg-surface-container-lowest border border-outline-variant/30 rounded-3xl flex items-center gap-5 shadow-sm">
+          <div
+            class="w-14 h-14 bg-surface-container flex items-center justify-center rounded-[1rem] border border-outline-variant/50 text-outline">
+            <span class="material-symbols-outlined text-2xl">supervisor_account</span>
+          </div>
+          <div>
+            <p class="text-sm font-extrabold text-on-surface font-headline tracking-tight">Cần hỗ trợ?</p>
+            <p class="text-xs text-secondary font-medium tracking-wide mt-1">Sử dụng form liên hệ ở dưới để được trợ
+              giúp.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#f8f9fa] dark:bg-slate-950 w-full py-12 border-t border-slate-200 dark:border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-4">
+        <span class="font-headline font-bold text-slate-400">VTT CAREERS</span>
+        <p class="font-inter text-xs tracking-wider uppercase text-slate-500">© 2026 VTT Careers Team. Bảo lưu mọi
+          quyền.</p>
+      </div>
+      <div class="flex flex-wrap md:justify-end gap-x-8 gap-y-4">
+        <a class="text-slate-500 hover:text-[#005da7] font-inter text-xs tracking-wider uppercase transition-colors"
+          href="#">Chính sách bảo mật</a>
+        <a class="text-slate-500 hover:text-[#005da7] font-inter text-xs tracking-wider uppercase transition-colors"
+          href="#">Điều khoản</a>
+        <a class="text-slate-500 hover:text-[#005da7] font-inter text-xs tracking-wider uppercase transition-colors"
+          href="#">Hỗ trợ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { renderCandidateNav, showToast, showSpinner } from "../shared/ui.js";
+    import { formatCurrency, formatDate } from "../shared/utils.js";
+
+    document.getElementById("candidate-nav").innerHTML = renderCandidateNav("jobs");
+
+    const searchParams = new URLSearchParams(window.location.search);
+    let jobData = null;
+
+    function resolveJobIdentity() {
+      const fromQuerySlug = searchParams.get("slug");
+      const fromQueryId = searchParams.get("id");
+      if (fromQuerySlug || fromQueryId) {
+        return { slug: fromQuerySlug, id: fromQueryId };
+      }
+
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      const detailIdx = pathParts.findIndex((part) => part === "job-detail");
+      if (detailIdx >= 0 && pathParts[detailIdx + 1]) {
+        return { slug: decodeURIComponent(pathParts[detailIdx + 1]), id: null };
+      }
+
+      try {
+        const raw = sessionStorage.getItem("candidate:lastSelectedJob");
+        if (!raw) return { slug: null, id: null };
+        const parsed = JSON.parse(raw);
+        return { slug: parsed.slug || null, id: parsed.id || null };
+      } catch {
+        return { slug: null, id: null };
+      }
+    }
+
+    async function loadJob() {
+      const identity = resolveJobIdentity();
+      if (!identity.slug && !identity.id) {
+        showToast("error", "URL không hợp lệ hoặc dữ liệu Job bị thiếu");
+        document.getElementById("job-title").textContent = "Không tìm thấy job";
+        document.getElementById("job-desc").innerHTML = "<p>Lỗi hiển thị chi tiết hoặc công việc không còn tồn tại.</p>";
+        return;
+      }
+      try {
+        if (identity.slug) {
+          jobData = await api(`/base/jobs/public/${identity.slug}`, { auth: false });
+        } else {
+          jobData = await api(`/base/jobs/public/id/${identity.id}`, { auth: false });
+        }
+
+        sessionStorage.setItem("candidate:lastSelectedJob", JSON.stringify({
+          id: jobData.id || identity.id || "",
+          slug: jobData.applyUrl || identity.slug || ""
+        }));
+
+        document.getElementById("job-title").textContent = jobData.title || "Chi tiết việc làm";
+        document.getElementById("breadcrumb-title").textContent = jobData.title || "Chi tiết";
+        document.getElementById("job-location").textContent = jobData.location || "Toàn quốc";
+        document.getElementById("job-salary").textContent = formatCurrency(jobData.salaryFrom, jobData.salaryTo, jobData.unit);
+        document.getElementById("job-workTime").textContent = jobData.workTime || "Full Time";
+
+        let desc = jobData.description || "";
+        // Clean up literal '\n' escaping from backend stringification
+        desc = desc.replace(/\\n/g, '\n');
+
+        const jdContainer = document.getElementById("job-desc");
+        if (desc.trim()) {
+          jdContainer.innerHTML = marked.parse(desc);
+        } else {
+          jdContainer.innerHTML = "<p>Chưa có mô tả chi tiết.</p>";
+        }
+
+      } catch (err) {
+        showToast("error", "Lỗi tải dữ liệu Job: " + err.message);
+        document.getElementById("job-title").textContent = "Không tìm thấy job";
+        document.getElementById("job-desc").innerHTML = "<p>Lỗi hiển thị chi tiết hoặc công việc không còn tồn tại.</p>";
+      }
+    }
+
+    // Handle CV Upload Preview
+    const cvInput = document.getElementById("candidate-cv");
+    const uploadUI = document.getElementById("cv-upload-ui");
+    const previewUI = document.getElementById("cv-preview-ui");
+    const filenameUI = document.getElementById("cv-filename");
+    const filesizeUI = document.getElementById("cv-filesize");
+    const removeBtn = document.getElementById("btn-remove-cv");
+
+    cvInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        filenameUI.textContent = file.name;
+        filesizeUI.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+        uploadUI.classList.add("hidden");
+        previewUI.classList.remove("hidden");
+        cvInput.classList.add("hidden"); // disable re-clicking on the preview area
+      }
+    });
+
+    removeBtn.addEventListener("click", () => {
+      cvInput.value = ""; // clear file
+      uploadUI.classList.remove("hidden");
+      previewUI.classList.add("hidden");
+      cvInput.classList.remove("hidden");
+    });
+
+    document.getElementById("apply-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!jobData) {
+        showToast("error", "Dữ liệu việc làm chưa được tải.");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("fullName", document.getElementById("candidate-name").value.trim());
+      fd.append("email", document.getElementById("candidate-email").value.trim());
+      fd.append("phone", document.getElementById("candidate-phone").value.trim());
+
+      const fileInput = document.getElementById("candidate-cv");
+      const file = fileInput.files[0];
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) {
+          showToast("warning", "Dung lượng file vượt quá 10MB");
+          return;
+        }
+        if (file.type !== "application/pdf") {
+          showToast("warning", "Hệ thống chỉ hỗ trợ định dạng PDF");
+          return;
+        }
+        fd.append("cvFile", file);
+      } else {
+        showToast("warning", "Vui lòng chọn file CV");
+        return;
+      }
+
+      const btn = document.getElementById("submit-btn");
+      try {
+        showSpinner(btn, true);
+        await api(`/base/applications/apply/${jobData.id}`, {
+          method: "POST",
+          body: fd,
+          auth: false,
+        });
+        showToast("success", "Nộp hồ sơ thành công! Chúc bạn may mắn.");
+        document.getElementById("apply-form").reset();
+      } catch (err) {
+        showToast("error", "Lỗi nộp hồ sơ: " + err.message);
+      } finally {
+        showSpinner(btn, false);
+      }
+    });
+
+    // --- Comments Logic ---
+    async function loadComments() {
+      if (!jobData || !jobData.id) return;
+      const container = document.getElementById("comments-list");
+      container.innerHTML = `
+        <div class="text-center py-8">
+          <span class="material-symbols-outlined animate-spin text-3xl text-primary mb-2">progress_activity</span>
+          <p class="text-secondary text-sm">Đang tải bình luận...</p>
+        </div>`;
+      try {
+        const raw = await api(`/public/jobs/${jobData.id}/comments`, { auth: false });
+        const comments = Array.isArray(raw) ? raw : (raw?.data || raw?.content || []);
+        renderComments(comments);
+      } catch (err) {
+        console.error("Lỗi tải bình luận:", err);
+        container.innerHTML = `
+          <div class="text-center py-6 text-secondary text-sm">
+            <span class="material-symbols-outlined text-2xl text-outline/50 mb-1">error_outline</span>
+            <p>Không thể tải bình luận. Vui lòng thử lại sau.</p>
+          </div>`;
+      }
+    }
+
+    function renderComments(comments) {
+      const container = document.getElementById("comments-list");
+      const countEl = document.getElementById("comments-count-num");
+      if (countEl) countEl.textContent = comments.length;
+
+      if (!comments || comments.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <span class="material-symbols-outlined text-4xl text-outline/40 mb-2">forum</span>
+            <p class="text-secondary text-sm">Chưa có câu hỏi nào. Hãy là người đầu tiên!</p>
+          </div>`;
+        return;
+      }
+
+      let html = '';
+      comments.forEach((c, idx) => {
+        const dateStr = formatDate(c.createdAt) || "Vừa xong";
+        const initials = (c.guestName || "?").charAt(0).toUpperCase();
+        const avatarColors = [
+          'from-blue-500 to-indigo-600',
+          'from-emerald-500 to-teal-600',
+          'from-orange-400 to-rose-500',
+          'from-violet-500 to-purple-600',
+          'from-cyan-400 to-blue-500'
+        ];
+        const colorClass = avatarColors[idx % avatarColors.length];
+
+        // === USER QUESTION ===
+        html += `
+          <div class="group ${idx > 0 ? 'border-t border-outline-variant/15 pt-6 mt-6' : ''}">
+            <div class="flex gap-4 items-start">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${colorClass} text-white flex items-center justify-center font-bold text-lg font-headline shrink-0 shadow-md">
+                ${initials}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="font-bold text-on-surface text-sm">${c.guestName}</span>
+                  <span class="bg-surface-container text-secondary text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Ứng viên</span>
+                  <span class="text-xs text-outline ml-auto shrink-0">${dateStr}</span>
+                </div>
+                <div class="bg-surface-container border border-outline-variant/20 p-4 rounded-2xl rounded-tl-sm">
+                  <p class="text-sm text-on-surface leading-relaxed">${c.content}</p>
+                </div>
+              </div>
+            </div>`;
+
+        // === AI REPLY ===
+        if (c.aiReply) {
+          // Tách link ra khỏi text và format đẹp hơn
+          let replyText = c.aiReply;
+          let extractedLink = '';
+          const linkRegex = /(https?:\/\/[^\s]+)/g;
+          const links = replyText.match(linkRegex);
+          if (links && links.length > 0) {
+            extractedLink = links[0];
+            replyText = replyText.replace(extractedLink, '').replace(/tại đây:\s*/, 'tại link bên dưới. ').replace(/nhé\.?\s*\.$/, 'nhé.').trim();
+          }
+
+          html += `
+            <div class="ml-[60px] mt-3">
+              <div class="flex gap-3 items-start">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]">smart_toy</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="font-bold text-primary text-sm">VTT AI Assistant</span>
+                    <span class="bg-primary text-on-primary text-[9px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                      <span class="material-symbols-outlined text-[10px]">auto_awesome</span> AI
+                    </span>
+                  </div>
+                  <div class="bg-gradient-to-br from-primary/[0.06] to-primary/[0.02] border border-primary/15 p-4 rounded-2xl rounded-tl-sm">
+                    <p class="text-sm text-on-surface leading-relaxed whitespace-pre-line">${replyText}</p>
+                    ${extractedLink ? `
+                      <a href="${extractedLink}" target="_blank" class="mt-3 inline-flex items-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold px-3 py-1.5 rounded-lg transition-colors">
+                        <span class="material-symbols-outlined text-[14px]">open_in_new</span> Xem chi tiết công việc
+                      </a>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        html += `</div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    document.getElementById("comment-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!jobData) return;
+      
+      const btn = document.getElementById("btn-submit-comment");
+      const name = document.getElementById("comment-name").value.trim();
+      const email = document.getElementById("comment-email").value.trim();
+      const content = document.getElementById("comment-content").value.trim();
+      
+      try {
+        showSpinner(btn, true);
+        await api(`/public/jobs/${jobData.id}/comments`, {
+          method: "POST",
+          body: { guestName: name, guestEmail: email, content: content },
+          auth: false
+        });
+        showToast("success", "Đã gửi bình luận!");
+        document.getElementById("comment-form").reset();
+        await loadComments();
+      } catch (err) {
+        showToast("error", "Lỗi gửi bình luận: " + err.message);
+      } finally {
+        showSpinner(btn, false);
+      }
+    });
+
+    loadJob().then(() => {
+      loadComments();
+    });
+  </script>
+</body>
+
+</html>

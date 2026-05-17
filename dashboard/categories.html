@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh Mục Công Việc - HR Workspace | VTT Careers</title>
+    <script src="../shared/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/app.css" />
+    <script id="tailwind-config-override">
+        tailwind.config.theme.extend.fontFamily = {
+            headline: ["Manrope", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Inter", "sans-serif"]
+        };
+        tailwind.config.theme.extend.colors = {
+            ...tailwind.config.theme.extend.colors,
+            primary: "#0081E3",
+            "primary-container": "#0076d1",
+            "primary-fixed": "#d3e3ff"
+        };
+    </script>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+    <!-- Create/Edit Dialog -->
+    <div id="cat-dialog"
+        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="dialog-title" class="text-lg font-extrabold text-slate-900 font-headline">Tạo Danh Mục Mới</h3>
+                <button id="close-dialog"
+                    class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"><span
+                        class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <input type="hidden" id="edit-id" />
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Tên danh mục
+                        *</label>
+                    <input id="cat-name" type="text" required
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"
+                        placeholder="VD: Công nghệ thông tin" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Mô tả</label>
+                    <textarea id="cat-desc" rows="3"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"
+                        placeholder="Mô tả ngắn về danh mục..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-widest">Icon
+                        (Material Symbol)</label>
+                    <input id="cat-icon" type="text"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none"
+                        placeholder="VD: code, campaign, calculate" />
+                    <p class="text-xs text-slate-400 mt-1">Tên icon từ <a href="https://fonts.google.com/icons"
+                            target="_blank" class="text-blue-500 hover:underline">Material Symbols</a></p>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+                <button id="btn-cancel"
+                    class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg transition-colors cursor-pointer text-sm">Hủy</button>
+                <button id="btn-save"
+                    class="px-5 py-2.5 bg-[#005da7] hover:bg-[#004a86] text-white font-bold rounded-lg shadow-md transition-all cursor-pointer text-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg">save</span> Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from "../shared/api.js";
+        import { guardPage, getAuthUser } from "../shared/auth.js";
+        import { renderSidebar, showToast } from "../shared/ui.js";
+        import { formatDate } from "../shared/utils.js";
+
+        if (!guardPage()) throw new Error("Not authenticated");
+        const user = getAuthUser();
+
+        document.getElementById("layout").innerHTML = `
+      ${renderSidebar("categories")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full">
+          <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">Danh Mục Công Việc</h2>
+          <div class="flex items-center gap-3">
+             <div class="text-right hidden sm:block"><p class="text-sm font-bold text-slate-800">${user?.companyName || "Admin"}</p></div>
+             <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold"><span class="material-symbols-outlined">person</span></div>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-8 space-y-8 max-w-5xl mx-auto w-full">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div class="space-y-1">
+              <h2 class="text-3xl font-headline font-extrabold tracking-tight text-slate-900">Danh mục ngành nghề</h2>
+              <p class="text-slate-500 text-lg">Nhóm các tin tuyển dụng theo lĩnh vực để ứng viên dễ tìm kiếm hơn.</p>
+            </div>
+            <button id="btn-create" class="group relative inline-flex items-center gap-3 px-8 py-3.5 bg-[#005da7] hover:bg-[#004a86] text-white font-headline font-bold rounded-xl shadow-lg hover:shadow-blue-500/40 transition-all hover:-translate-y-0.5 active:scale-95 overflow-hidden cursor-pointer">
+              <div class="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent"></div>
+              <span class="material-symbols-outlined text-2xl">add_circle</span>
+              <span class="relative">Tạo Danh Mục</span>
+            </button>
+          </div>
+
+          <div id="cat-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 col-span-full">
+              <span class="material-symbols-outlined animate-spin text-4xl mb-2 text-primary">progress_activity</span>
+              <p>Đang tải dữ liệu...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    `;
+
+        let categories = [];
+
+        async function loadCategories() {
+            try {
+                const res = await api("/base/categories");
+                categories = Array.isArray(res) ? res : (res?.data || res?.content || []);
+                renderGrid();
+            } catch (err) {
+                showToast("error", "Lỗi tải danh mục: " + err.message);
+                document.getElementById("cat-grid").innerHTML = `
+          <div class="bg-red-50 p-12 rounded-xl text-center text-red-600 border border-red-200 col-span-full">
+            <span class="material-symbols-outlined text-5xl mb-2">error</span>
+            <p class="font-bold text-lg">Lỗi tải dữ liệu</p>
+          </div>`;
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById("cat-grid");
+            if (!categories.length) {
+                grid.innerHTML = `
+          <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 col-span-full flex flex-col items-center">
+            <span class="material-symbols-outlined text-5xl mb-3 text-slate-300">category</span>
+            <p class="font-bold text-lg text-slate-700">Chưa có danh mục nào</p>
+            <p class="text-sm mt-1">Hãy tạo danh mục đầu tiên để nhóm các tin tuyển dụng.</p>
+          </div>`;
+                return;
+            }
+
+            grid.innerHTML = categories.map(cat => `
+        <div class="group bg-white p-7 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col ${!cat.active ? 'opacity-60 grayscale' : ''}">
+          <!-- Decorative Top Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          
+          <div class="flex items-start justify-between mb-5 mt-1">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 border border-slate-100 text-blue-600 flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-blue-600 group-hover:to-cyan-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-blue-500/30 transition-all duration-300">
+              <span class="material-symbols-outlined text-[28px]">${cat.iconName || "category"}</span>
+            </div>
+            <div class="flex items-center gap-2 relative z-10">
+              ${!cat.active 
+                ? '<span class="text-[10px] font-bold uppercase tracking-widest bg-slate-100 text-slate-500 px-2.5 py-1 rounded-md border border-slate-200">Đã Ẩn</span>' 
+                : '<span class="text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md border border-emerald-100">Hoạt Động</span>'}
+              <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onclick="editCategory('${cat.id}')" title="Chỉnh sửa" class="p-1.5 rounded-lg bg-white text-slate-400 hover:text-blue-600 hover:bg-blue-50 shadow-sm border border-slate-100 transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+                <button onclick="deleteCategory('${cat.id}', '${cat.name}')" title="Xóa/Ẩn" class="p-1.5 rounded-lg bg-white text-slate-400 hover:text-red-600 hover:bg-red-50 shadow-sm border border-slate-100 transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+              </div>
+            </div>
+          </div>
+          
+          <h3 class="font-bold text-slate-800 text-xl font-headline mb-2 group-hover:text-blue-600 transition-colors">${cat.name}</h3>
+          
+          <p class="text-sm leading-relaxed line-clamp-2 flex-1 ${!cat.description ? 'text-slate-400 italic' : 'text-slate-500'}">
+            ${cat.description || "Chưa cập nhật mô tả chi tiết cho danh mục này. Bổ sung để ứng viên dễ tìm kiếm hơn."}
+          </p>
+          
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-medium">
+            <div class="flex items-center gap-1.5">
+               <span class="material-symbols-outlined text-[16px]">calendar_add_on</span> 
+               <span>Ngày tạo: ${formatDate(cat.createdAt)}</span>
+            </div>
+            <span class="material-symbols-outlined opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300 text-blue-500">arrow_forward</span>
+          </div>
+        </div>
+      `).join("");
+        }
+
+        // Dialog
+        const dialog = document.getElementById("cat-dialog");
+        const openDialog = (title = "Tạo Danh Mục Mới", cat = null) => {
+            document.getElementById("dialog-title").textContent = title;
+            document.getElementById("edit-id").value = cat?.id || "";
+            document.getElementById("cat-name").value = cat?.name || "";
+            document.getElementById("cat-desc").value = cat?.description || "";
+            document.getElementById("cat-icon").value = cat?.iconName || "";
+            dialog.classList.remove("hidden");
+            dialog.classList.add("flex");
+        };
+        const closeDialog = () => { dialog.classList.add("hidden"); dialog.classList.remove("flex"); };
+
+        document.getElementById("btn-create").addEventListener("click", () => openDialog());
+        document.getElementById("close-dialog").addEventListener("click", closeDialog);
+        document.getElementById("btn-cancel").addEventListener("click", closeDialog);
+
+        document.getElementById("btn-save").addEventListener("click", async () => {
+            const name = document.getElementById("cat-name").value.trim();
+            if (!name) { showToast("error", "Tên danh mục không được trống"); return; }
+
+            const payload = {
+                name,
+                description: document.getElementById("cat-desc").value.trim(),
+                iconName: document.getElementById("cat-icon").value.trim() || null
+            };
+
+            const editId = document.getElementById("edit-id").value;
+            try {
+                if (editId) {
+                    await api(`/base/categories/${editId}`, { method: "PUT", body: payload });
+                    showToast("success", "Cập nhật danh mục thành công!");
+                } else {
+                    await api("/base/categories", { method: "POST", body: payload });
+                    showToast("success", "Tạo danh mục thành công!");
+                }
+                closeDialog();
+                loadCategories();
+            } catch (err) {
+                showToast("error", err.message);
+            }
+        });
+
+        window.editCategory = (id) => {
+            const cat = categories.find(c => c.id === id);
+            if (cat) openDialog("Sửa Danh Mục", cat);
+        };
+
+        window.deleteCategory = async (id, name) => {
+            if (!confirm(`Bạn có chắc chắn muốn ẩn danh mục "${name}"?`)) return;
+            try {
+                await api(`/base/categories/${id}`, { method: "DELETE" });
+                showToast("success", "Đã ẩn danh mục");
+                loadCategories();
+            } catch (err) {
+                showToast("error", "Lỗi: " + err.message);
+            }
+        };
+
+        loadCategories();
+    </script>
+</body>
+
+</html>

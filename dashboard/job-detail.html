@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Việc Làm - HR Workspace | VTT Careers</title>
+    <script src="../shared/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="../assets/app.css" />
+    <script id="tailwind-config-override">
+        tailwind.config.theme.extend.fontFamily = {
+            headline: ["Manrope", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            label: ["Inter", "sans-serif"]
+        };
+        tailwind.config.theme.extend.colors = {
+            ...tailwind.config.theme.extend.colors,
+            primary: "#0081E3",
+            "primary-container": "#0076d1",
+            "primary-fixed": "#d3e3ff"
+        };
+    </script>
+    <style>
+        .prose-jd h1,
+        .prose-jd h2,
+        .prose-jd h3 {
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 1.2em;
+            margin-bottom: 0.5em;
+        }
+
+        .prose-jd h1 {
+            font-size: 1.5rem;
+        }
+
+        .prose-jd h2 {
+            font-size: 1.25rem;
+        }
+
+        .prose-jd h3 {
+            font-size: 1.1rem;
+        }
+
+        .prose-jd ul,
+        .prose-jd ol {
+            padding-left: 1.5em;
+            margin: 0.5em 0;
+        }
+
+        .prose-jd li {
+            margin: 0.25em 0;
+        }
+
+        .prose-jd ul {
+            list-style-type: disc;
+        }
+
+        .prose-jd ol {
+            list-style-type: decimal;
+        }
+
+        .prose-jd p {
+            margin: 0.5em 0;
+            line-height: 1.7;
+        }
+
+        .prose-jd strong {
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .prose-jd code {
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .info-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .info-chip:hover {
+            background: #f0f7ff;
+            border-color: #bfdbfe;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+    <!-- Social Poster Modal -->
+    <div id="agent2-dialog"
+        class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden flex-col items-center justify-center p-4 md:p-8">
+        <div
+            class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[95vh] border border-slate-200">
+            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-xl font-extrabold text-slate-900 font-headline flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#0866FF]">share</span> Đăng Lên Facebook (Agent 2)
+                </h3>
+                <button id="close-social-modal"
+                    class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"><span
+                        class="material-symbols-outlined">close</span></button>
+            </div>
+
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+                <div
+                    class="bg-blue-50 border border-blue-100 rounded-2xl p-5 text-sm text-blue-900 font-medium leading-relaxed flex items-start gap-3">
+                    <span class="material-symbols-outlined text-blue-500 mt-0.5 shrink-0">info</span>
+                    <div>Nội dung JD dưới đây đã được <strong>Agent 1 (JD Writer)</strong> sinh sẵn. Agent 2 sẽ tự động
+                        format và đăng lên Facebook qua RPA.</div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Nội dung JD
+                        (Chỉ đọc)</label>
+                    <div id="social-jd-preview"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-5 py-5 text-sm leading-relaxed max-h-[320px] overflow-y-auto prose-jd">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Targets (Link
+                        nhóm/tường FB) *</label>
+                    <textarea id="social-targets" rows="2"
+                        placeholder="https://www.facebook.com/groups/..., https://facebook.com/me"
+                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none">https://www.facebook.com/me</textarea>
+                </div>
+
+                <div id="agent2-result" class="hidden">
+                    <h4 class="font-bold text-emerald-700 mt-6 mb-2 flex items-center gap-2"><span
+                            class="material-symbols-outlined">photo_camera</span>Kết quả Đăng (RPA Screenshot)</h4>
+                    <div
+                        class="w-full min-h-[300px] border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden bg-slate-50 flex items-center justify-center relative">
+                        <img id="agent2-screenshot" src=""
+                            class="absolute inset-0 w-full h-full object-contain hidden" />
+                        <span id="agent2-status-text" class="text-sm font-bold text-slate-500">Đang chờ lệnh...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-200 flex justify-end gap-4 bg-slate-50">
+                <button id="btn-close-social"
+                    class="px-6 py-2.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">close</span> Đóng
+                </button>
+                <button id="btn-run-agent2"
+                    class="px-6 py-2.5 bg-[#0866FF] hover:bg-[#0753d3] text-white font-bold rounded-lg flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">rocket_launch</span> Đăng Lên Facebook
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api } from "../shared/api.js";
+        import { guardPage, getAuthUser, logout } from "../shared/auth.js";
+        import { renderSidebar, showToast, statusBadge } from "../shared/ui.js";
+        import { formatCurrency, formatDate } from "../shared/utils.js";
+
+        if (!guardPage()) throw new Error("Not authenticated");
+        const user = getAuthUser();
+
+        const params = new URLSearchParams(window.location.search);
+        let jobId = params.get("id");
+        if (!jobId) {
+            jobId = localStorage.getItem("currentJobId");
+        }
+
+        if (!jobId) {
+            window.location.href = "./jobs.html";
+            throw new Error("Missing job ID");
+        }
+
+        document.getElementById("layout").innerHTML = `
+      ${renderSidebar("jobs")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full">
+          <div class="flex flex-1 max-w-xl">
+            <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">Chi Tiết Việc Làm</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 pl-6 border-l border-slate-200">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-800">${user?.companyName || "Admin"}</p>
+                <p class="text-xs text-slate-500">Executive HR Manager</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                 <span class="material-symbols-outlined">person</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 max-w-5xl mx-auto w-full">
+
+          <!-- Back + Title + Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+               <a href="./jobs.html" class="p-2 -ml-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-700 cursor-pointer transition-colors shadow-sm"><span class="material-symbols-outlined block">arrow_back</span></a>
+               <div>
+                  <p class="text-xs font-label uppercase tracking-widest text-slate-400 mb-0.5">Chi tiết</p>
+                  <h1 id="page-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-headline">Đang tải...</h1>
+               </div>
+            </div>
+            <div id="action-bar" class="flex items-center gap-2 flex-wrap"></div>
+          </div>
+
+          <!-- Loading -->
+          <div id="loading-state" class="flex items-center justify-center py-20">
+             <span class="material-symbols-outlined animate-spin text-4xl text-primary">progress_activity</span>
+          </div>
+
+          <!-- Main Content (hidden until loaded) -->
+          <div id="main-content" class="hidden space-y-8">
+
+            <!-- Metadata Banner -->
+            <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-700 p-6 sm:p-8 text-white relative overflow-hidden">
+               <div class="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-transparent"></div>
+               <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div>
+                     <h2 class="text-base font-bold font-headline mb-3 text-slate-100 flex items-center gap-2"><span class="material-symbols-outlined text-indigo-400">analytics</span>Thông số</h2>
+                     <div class="flex flex-wrap items-center gap-x-8 gap-y-4 text-sm font-medium">
+                        <div class="flex items-center gap-2">
+                           <div class="w-2 h-2 rounded-full" id="meta-status-dot"></div>
+                           <span class="text-slate-300">Trạng thái:</span> <strong id="meta-status" class="tracking-wide">--</strong>
+                        </div>
+                        <div class="flex items-center gap-2">
+                           <span class="material-symbols-outlined text-sm text-slate-400">calendar_month</span>
+                           <span class="text-slate-300">Tạo:</span> <strong id="meta-created">--</strong>
+                        </div>
+                        <div class="flex items-center gap-2">
+                           <span class="material-symbols-outlined text-sm text-slate-400">update</span>
+                           <span class="text-slate-300">Cập nhật:</span> <strong id="meta-updated">--</strong>
+                        </div>
+                        <div class="flex items-center gap-2">
+                           <span class="material-symbols-outlined text-sm text-slate-400">event_busy</span>
+                           <span class="text-slate-300">Hạn:</span> <strong id="meta-deadline">--</strong>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            <!-- Info Chips -->
+            <div class="flex flex-wrap gap-3" id="info-chips"></div>
+
+            <!-- JD Content -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+               <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-blue-600">description</span>
+                  <h3 class="text-sm font-bold font-headline text-slate-800 uppercase tracking-widest">Mô Tả Công Việc (JD)</h3>
+               </div>
+               <div id="jd-rendered" class="px-6 py-6 prose-jd text-sm text-slate-700 leading-relaxed"></div>
+            </div>
+
+            <!-- Rounds -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+               <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-amber-600">linear_scale</span>
+                  <h3 class="text-sm font-bold font-headline text-slate-800 uppercase tracking-widest">Vòng Tuyển Dụng</h3>
+               </div>
+               <div id="rounds-list" class="px-6 py-6">
+                  <p class="text-sm text-slate-400 italic">Không có vòng tuyển dụng nào.</p>
+               </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    `;
+
+        // ═══════════ Load Job Detail ═══════════
+        let currentJob = null;
+
+        async function loadJobDetail() {
+            try {
+                const detail = await api(`/base/jobs/${jobId}`);
+                currentJob = detail;
+
+                // Title
+                document.getElementById("page-title").textContent = detail.title || "Không có tiêu đề";
+                document.title = `${detail.title} - HR Workspace`;
+
+                // Metadata
+                document.getElementById("meta-status").textContent = detail.status;
+                const statusDot = document.getElementById("meta-status-dot");
+                if (detail.status === "ACTIVE") {
+                    statusDot.classList.add("bg-green-500", "shadow-[0_0_8px_rgba(34,197,94,0.6)]");
+                    document.getElementById("meta-status").classList.add("text-green-400");
+                } else if (detail.status === "INACTIVE") {
+                    statusDot.classList.add("bg-slate-400");
+                    document.getElementById("meta-status").classList.add("text-slate-400");
+                } else {
+                    statusDot.classList.add("bg-red-500");
+                    document.getElementById("meta-status").classList.add("text-red-400");
+                }
+
+                document.getElementById("meta-created").textContent = formatDate(detail.createdAt);
+                document.getElementById("meta-updated").textContent = detail.updatedAt ? formatDate(detail.updatedAt) : "--";
+                document.getElementById("meta-deadline").textContent = detail.deadline ? formatDate(detail.deadline) : "--";
+
+                // Info Chips
+                const chips = [];
+                if (detail.location) chips.push({ icon: "location_on", text: detail.location });
+                chips.push({ icon: "payments", text: formatCurrency(detail.salaryFrom, detail.salaryTo, detail.unit) });
+                if (detail.workTime) chips.push({ icon: "schedule", text: detail.workTime });
+                if (detail.yoe !== null && detail.yoe !== undefined) chips.push({ icon: "trending_up", text: `${detail.yoe}+ năm kinh nghiệm` });
+                if (detail.roundCount) chips.push({ icon: "linear_scale", text: `${detail.roundCount} vòng tuyển` });
+
+                document.getElementById("info-chips").innerHTML = chips.map(c => `
+          <div class="info-chip">
+            <span class="material-symbols-outlined text-slate-400 text-lg">${c.icon}</span>
+            <span class="text-slate-700">${c.text}</span>
+          </div>
+        `).join("");
+
+                // JD — Render Markdown
+                const jdContainer = document.getElementById("jd-rendered");
+                if (detail.description && detail.description.trim()) {
+                    const normalizedDesc = detail.description.replace(/\\n/g, '\n');
+                    jdContainer.innerHTML = marked.parse(normalizedDesc);
+                } else {
+                    jdContainer.innerHTML = '<p class="text-slate-400 italic">Chưa có mô tả công việc.</p>';
+                }
+
+                // Rounds
+                if (detail.rounds && detail.rounds.length > 0) {
+                    document.getElementById("rounds-list").innerHTML = `
+            <div class="flex flex-col gap-3">
+              ${detail.rounds.map((r, i) => `
+                <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors group">
+                  <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-extrabold text-sm border border-blue-100 shrink-0">${i + 1}</div>
+                  <div class="flex-1">
+                    <p class="font-bold text-slate-800 text-sm">${r.roundName || "Vòng " + (i + 1)}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${r.isConfirmed ? "✅ Đã xác nhận" : "⏳ Chưa xác nhận"}</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+                }
+
+                // Action Bar
+                let actions = `
+          <a href="./job-form.html?id=${jobId}" onclick="localStorage.setItem('currentJobId', '${jobId}')" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#005da7] hover:bg-[#004a86] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 hover:shadow-blue-500/40 transition-all hover:-translate-y-0.5 cursor-pointer text-sm">
+            <span class="material-symbols-outlined text-lg">edit</span> Sửa
+          </a>
+        `;
+
+                if (detail.status === "INACTIVE") {
+                    actions += `
+            <button id="btn-publish" class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 transition-all cursor-pointer text-sm">
+              <span class="material-symbols-outlined text-lg">rocket_launch</span> Publish
+            </button>
+            <button id="btn-delete" class="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-red-200 text-red-600 font-bold rounded-xl hover:bg-red-50 transition-all cursor-pointer text-sm">
+              <span class="material-symbols-outlined text-lg">delete</span> Xóa
+            </button>
+          `;
+                }
+
+                if (detail.status === "ACTIVE") {
+                    actions += `
+            <button id="btn-social" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0866FF] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 hover:bg-[#0753d3] transition-all cursor-pointer text-sm">
+              <span class="material-symbols-outlined text-lg">share</span> Đăng Facebook
+            </button>
+          `;
+                }
+
+                document.getElementById("action-bar").innerHTML = actions;
+
+                // Hide loading, show content
+                document.getElementById("loading-state").classList.add("hidden");
+                document.getElementById("main-content").classList.remove("hidden");
+
+                // Bind Actions
+                bindActions(detail);
+
+            } catch (error) {
+                document.getElementById("loading-state").innerHTML = `
+          <div class="text-center">
+            <span class="material-symbols-outlined text-5xl text-red-400 mb-4">error</span>
+            <p class="font-bold text-lg text-slate-700">Lỗi tải thông tin</p>
+            <p class="text-sm text-slate-500 mt-1">${error.message}</p>
+            <a href="./jobs.html" class="mt-4 inline-block text-primary font-bold text-sm hover:underline">← Quay lại danh sách</a>
+          </div>
+        `;
+            }
+        }
+
+        function bindActions(detail) {
+            const btnPublish = document.getElementById("btn-publish");
+            if (btnPublish) {
+                btnPublish.addEventListener("click", async () => {
+                    try {
+                        await api(`/base/jobs/${jobId}/publish`, { method: "POST" });
+                        showToast("success", "Publish thành công!");
+                        setTimeout(() => location.reload(), 800);
+                    } catch (err) {
+                        showToast("error", "Lỗi Publish: " + err.message);
+                    }
+                });
+            }
+
+            const btnDelete = document.getElementById("btn-delete");
+            if (btnDelete) {
+                btnDelete.addEventListener("click", async () => {
+                    if (!confirm("Bạn có chắc chắn muốn xóa tin tuyển dụng này?")) return;
+                    try {
+                        await api(`/base/jobs/${jobId}`, { method: "DELETE" });
+                        showToast("success", "Đã xóa tin tuyển dụng");
+                        setTimeout(() => window.location.href = "./jobs.html", 800);
+                    } catch (err) {
+                        showToast("error", "Lỗi xóa: " + err.message);
+                    }
+                });
+            }
+
+            const btnSocial = document.getElementById("btn-social");
+            if (btnSocial) {
+                btnSocial.addEventListener("click", () => openSocialModal(detail));
+            }
+        }
+
+        // ═══════════ Social Poster Modal ═══════════
+        function openSocialModal(detail) {
+            const dialog = document.getElementById("agent2-dialog");
+            dialog.classList.remove("hidden");
+            dialog.classList.add("flex");
+            document.getElementById("agent2-result").classList.add("hidden");
+
+            // Render JD read-only (đã được Agent 1 viết sẵn)
+            const previewEl = document.getElementById("social-jd-preview");
+            if (detail.description && detail.description.trim()) {
+                const normalizedDesc = detail.description.replace(/\\n/g, '\n');
+                previewEl.innerHTML = marked.parse(normalizedDesc);
+            } else {
+                previewEl.innerHTML = '<p class="text-slate-400 italic">Job chưa có mô tả JD.</p>';
+            }
+        }
+
+        function closeSocialModal() {
+            const dialog = document.getElementById("agent2-dialog");
+            dialog.classList.add("hidden");
+            dialog.classList.remove("flex");
+        }
+
+        document.getElementById("close-social-modal").addEventListener("click", closeSocialModal);
+        document.getElementById("btn-close-social").addEventListener("click", closeSocialModal);
+
+        document.getElementById("btn-run-agent2").addEventListener("click", async () => {
+            const resultBox = document.getElementById("agent2-result");
+            resultBox.classList.remove("hidden");
+            document.getElementById("agent2-screenshot").classList.add("hidden");
+            const statusText = document.getElementById("agent2-status-text");
+            statusText.textContent = "🚀 Đang điều khiển Chrome... (Chờ RPA)";
+            statusText.classList.remove("hidden", "text-red-600");
+            statusText.classList.add("animate-pulse", "text-blue-600");
+
+            try {
+                const previewEl = document.getElementById("social-jd-preview");
+                const cleanContent = previewEl.innerText.trim() || currentJob.description || "";
+
+                const payload = {
+                    jobId: jobId,
+                    jdTitle: currentJob.title,
+                    jdContent: cleanContent,
+                    location: currentJob.location || "",
+                    salary: formatCurrency(currentJob.salaryFrom, currentJob.salaryTo, currentJob.unit),
+                    applyUrl: currentJob.applyUrl || "",
+                    targetUrls: document.getElementById("social-targets").value.split(",").map(s => s.trim()).filter(Boolean),
+                    draftOnly: false
+                };
+                const res = await api("/api/agent/social/post", { method: "POST", body: payload });
+                const data = res.data || res;
+
+                statusText.classList.remove("animate-pulse", "text-blue-600");
+                statusText.classList.add("hidden");
+
+                if (data.screenshotBase64) {
+                    const img = document.getElementById("agent2-screenshot");
+                    img.src = data.screenshotBase64.startsWith('data:image')
+                        ? data.screenshotBase64
+                        : `data:image/png;base64,${data.screenshotBase64}`;
+                    img.classList.remove("hidden");
+                    showToast("success", "Đã đăng bài thành công!");
+                } else {
+                    statusText.textContent = "✅ Agent chạy xong! Status: " + (data.status || "OK");
+                    statusText.classList.remove("hidden");
+                    statusText.classList.add("text-emerald-600");
+                    showToast("success", "Agent đã hoàn thành!");
+                }
+            } catch (err) {
+                statusText.classList.remove("animate-pulse", "text-blue-600");
+                statusText.textContent = "❌ Lỗi: " + err.message;
+                statusText.classList.add("text-red-600");
+                statusText.classList.remove("hidden");
+                showToast("error", "Agent Failed: " + err.message);
+            }
+        });
+
+        loadJobDetail();
+    </script>
+</body>
+
+</html>

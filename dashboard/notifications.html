@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Thông Báo Hệ Thống - HR Workspace</title>
+   <script src="../shared/tailwind-config.js"></script>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet" />
+   <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+   <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+   <script type="module">
+      import { api } from "../shared/api.js";
+      import { guardPage, getAuthUser, getToken } from "../shared/auth.js";
+      import { renderSidebar, showToast } from "../shared/ui.js";
+      import { timeAgo } from "../shared/utils.js";
+      import { API_BASE } from "../shared/config.js";
+
+      if (!guardPage()) throw new Error("Not authenticated");
+      const user = getAuthUser();
+
+      document.getElementById("layout").innerHTML = `
+      ${renderSidebar("notifications")}
+      <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full">
+          <div class="flex items-center gap-3">
+            <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">Trung Tâm Thông Báo</h2>
+            <span id="unread-badge" class="hidden bg-red-500 text-white text-xs font-extrabold rounded-full px-2 py-0.5">0</span>
+          </div>
+          <button id="btn-read-all" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-600 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-lg">done_all</span> Đọc tất cả
+          </button>
+        </header>
+
+        <section class="p-8 flex-1 flex flex-col overflow-y-auto w-full mx-auto max-w-4xl space-y-6">
+          <!-- SSE Status -->
+          <div class="bg-blue-600 text-white p-5 rounded-2xl shadow-md flex items-start gap-4">
+            <span class="material-symbols-outlined text-3xl">notifications_active</span>
+            <div>
+              <h3 class="text-base font-bold font-headline mb-0.5">Realtime (SSE) Đã Kích Hoạt</h3>
+              <p class="text-sm text-blue-100/90 leading-relaxed">Thông báo mới sẽ tự động xuất hiện khi có ứng viên nộp CV hoặc Agent hoàn thành tác vụ.</p>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Lịch sử thông báo</h3>
+            <div class="flex items-center gap-2">
+              <button id="btn-prev" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-500 cursor-pointer disabled:opacity-40" disabled>← Trước</button>
+              <span id="page-info" class="text-xs text-slate-400">Trang 1</span>
+              <button id="btn-next" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-500 cursor-pointer disabled:opacity-40" disabled>Sau →</button>
+            </div>
+          </div>
+          <div id="noti-list" class="flex flex-col gap-3"></div>
+        </section>
+      </main>
+    `;
+
+      let currentPage = 1;
+      const pageSize = 15;
+
+      const TYPE_ICONS = {
+         NEW_APPLICATION: { icon: "person_add", color: "text-blue-600", bg: "bg-blue-100" },
+         PASS: { icon: "check_circle", color: "text-emerald-600", bg: "bg-emerald-100" },
+         FAIL: { icon: "cancel", color: "text-red-600", bg: "bg-red-100" },
+         INTERVIEW: { icon: "event", color: "text-amber-600", bg: "bg-amber-100" },
+         SYSTEM: { icon: "smart_toy", color: "text-purple-600", bg: "bg-purple-100" }
+      };
+
+      async function loadNotifications(page = 1) {
+         currentPage = page;
+         try {
+            const res = await api(`/base/notifications?page=${page}&limit=${pageSize}`);
+            const data = res?.payload ?? res?.data ?? res;
+            const items = data?.content || data || [];
+            const totalPages = data?.totalPages || 1;
+
+            document.getElementById("page-info").textContent = `Trang ${page}/${totalPages}`;
+            document.getElementById("btn-prev").disabled = page <= 1;
+            document.getElementById("btn-next").disabled = page >= totalPages;
+
+            const container = document.getElementById("noti-list");
+            if (!items.length) {
+               container.innerHTML = `
+            <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 flex flex-col items-center">
+              <span class="material-symbols-outlined text-5xl mb-3 text-slate-300">notifications_off</span>
+              <p class="font-bold text-lg text-slate-700">Chưa có thông báo nào</p>
+            </div>`;
+               return;
+            }
+
+            container.innerHTML = items.map(n => {
+               const style = TYPE_ICONS[n.type] || TYPE_ICONS.APPLICATION_NEW;
+               return `
+            <div class="bg-white p-5 rounded-xl border ${n.isRead ? 'border-slate-100 opacity-70' : 'border-blue-200 border-l-4 border-l-blue-500'} flex items-start gap-4 hover:shadow-sm transition-all cursor-default shadow-sm group" data-id="${n.id}">
+              <div class="w-10 h-10 ${style.bg} ${style.color} rounded-full flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">${style.icon}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-slate-800 text-sm ${n.isRead ? '' : 'text-blue-900'}">${n.title}</h4>
+                  ${!n.isRead ? `<button onclick="markRead('${n.id}')" class="text-xs font-bold text-blue-600 hover:underline shrink-0 cursor-pointer">Đã đọc</button>` : ''}
+                </div>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${n.message}</p>
+                <p class="text-[11px] text-slate-400 mt-2 flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">schedule</span>${timeAgo(n.createdAt)}</p>
+              </div>
+            </div>
+          `;
+            }).join("");
+         } catch (err) {
+            showToast("error", "Lỗi tải thông báo: " + err.message);
+         }
+      }
+
+      async function loadUnreadCount() {
+         try {
+            const res = await api("/base/notifications/unread-count");
+            const count = res?.payload ?? res?.data ?? res ?? 0;
+            const badge = document.getElementById("unread-badge");
+            if (count > 0) {
+               badge.textContent = count;
+               badge.classList.remove("hidden");
+            } else {
+               badge.classList.add("hidden");
+            }
+         } catch (e) { /* ignore */ }
+      }
+
+      window.markRead = async (id) => {
+         try {
+            await api(`/base/notifications/${id}/read`, { method: "POST" });
+            loadNotifications(currentPage);
+            loadUnreadCount();
+         } catch (err) { showToast("error", err.message); }
+      };
+
+      document.getElementById("btn-read-all").addEventListener("click", async () => {
+         try {
+            await api("/base/notifications/read-all", { method: "POST" });
+            showToast("success", "Đã đánh dấu tất cả đã đọc");
+            loadNotifications(currentPage);
+            loadUnreadCount();
+         } catch (err) { showToast("error", err.message); }
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => loadNotifications(currentPage - 1));
+      document.getElementById("btn-next").addEventListener("click", () => loadNotifications(currentPage + 1));
+
+      // SSE Realtime
+      try {
+         const token = getToken();
+         const evtSource = new EventSource(`${API_BASE}/base/notifications/stream?token=${token}`);
+         evtSource.onmessage = (event) => {
+            try {
+               const noti = JSON.parse(event.data);
+               showToast("info", noti.title || "Thông báo mới");
+               loadNotifications(1);
+               loadUnreadCount();
+            } catch (e) { /* ignore non-JSON */ }
+         };
+         evtSource.onerror = () => { /* SSE reconnect automatically */ };
+      } catch (e) { /* SSE not available */ }
+
+      loadNotifications(1);
+      loadUnreadCount();
+   </script>
+</body>
+
+</html>

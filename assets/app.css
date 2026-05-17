@@ -1,0 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+/* ================================================
+   VTT Careers Design System - CSS Design Tokens
+   ================================================ */
+:root {
+  /* Primary Colors */
+  --color-primary: #005da7;
+  --color-primary-container: #0076d1;
+  --color-primary-fixed: #d3e3ff;
+
+  /* Status Colors */
+  --color-success: #16a34a;
+  --color-warning: #eab308;
+  --color-error: #ba1a1a;
+
+  /* Surface Colors */
+  --color-surface: #f8fafc;
+  --color-surface-container: #f1f5f9;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-high: #e2e8f0;
+
+  /* Text Colors */
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-outline: #94a3b8;
+}
+
+/* Skeleton Loading Animation */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Skeleton Card Component */
+.skeleton-card {
+  padding: 1.5rem;
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+}
+.skeleton-card .skeleton-img {
+  height: 12rem;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+.skeleton-card .skeleton-text {
+  height: 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.skeleton-card .skeleton-text.w-3\/4 { width: 75%; }
+.skeleton-card .skeleton-text.w-1\/2 { width: 50%; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply text-on-surface bg-background font-body;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-primary/50 ring-offset-2 transition-shadow;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply min-h-screen bg-surface-container-low text-on-surface;
+  }
+  
+  .card {
+    @apply bg-surface-container-lowest rounded-2xl border border-outline-variant/30 shadow-sm transition-all duration-300;
+  }
+  
+  .card-hover:hover {
+    @apply shadow-md border-primary/30 -translate-y-0.5;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-container px-6 py-3 font-label font-bold text-on-primary shadow-sm transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-surface border border-outline-variant px-6 py-3 font-label font-bold text-on-surface transition-all duration-200 hover:bg-surface-variant hover:border-outline disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-transparent bg-surface-container-low px-4 py-3 text-sm font-body text-on-surface transition-all focus:border-primary focus:ring-2 focus:ring-primary-fixed outline-variant outline-[20%] disabled:bg-surface-container disabled:text-outline;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-outline-variant/50 rounded-full hover:bg-outline-variant transition-colors;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}

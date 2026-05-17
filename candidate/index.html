@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VTT Careers - Nền tảng tuyển dụng chuyên nghiệp</title>
+  <script src="../shared/tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface font-body text-on-surface flex flex-col min-h-screen">
+  <div id="candidate-nav"></div>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative min-h-[600px] flex items-center justify-center overflow-hidden py-24">
+      <!-- Background Image -->
+      <div class="absolute inset-0 z-0">
+        <img alt="Hero Background" class="w-full h-full object-cover" style="filter: brightness(0.6) contrast(1.1);"
+          src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=2940&auto=format&fit=crop" />
+        <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40"></div>
+      </div>
+      <!-- Content -->
+      <div class="relative z-10 w-full max-w-5xl px-6 text-center">
+        <h1 class="font-headline text-5xl md:text-7xl text-white font-extrabold mb-6 tracking-tight drop-shadow-lg">
+          Tương lai của bạn, <span class="text-primary tracking-normal drop-shadow-xl">sự nghiệp của bạn.</span>
+        </h1>
+        <p class="text-white/95 text-xl md:text-2xl mb-12 max-w-3xl mx-auto font-body leading-relaxed drop-shadow-md">
+          Khám phá cơ hội nghề nghiệp hàng đầu tại VTT Careers. Dẫn lối thành công với những vị trí được tuyển chọn kỹ
+          lưỡng.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-4">
+        <div class="max-w-xl">
+          <span class="text-primary font-label text-xs tracking-[0.2em] uppercase font-bold mb-4 block">Vị trí đang
+            tuyển</span>
+          <h2 class="font-headline text-4xl text-on-surface font-bold tracking-tight">Vị trí nổi bật</h2>
+        </div>
+        <a class="text-primary font-headline font-bold flex items-center gap-2 hover:underline" href="./jobs.html">
+          Xem tất cả việc làm <span class="material-symbols-outlined text-sm">arrow_forward</span>
+        </a>
+      </div>
+
+      <div id="loading" class="py-20 flex justify-center">
+        <div class="flex items-center gap-3 text-on-surface-variant font-bold text-lg">
+          <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span> Đang tải
+          dữ liệu...
+        </div>
+      </div>
+
+      <div id="featured-jobs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- Company Banner / CTA -->
+    <section class="max-w-7xl mx-auto px-6 mb-24">
+      <div class="relative rounded-3xl overflow-hidden bg-primary p-12 md:p-20">
+        <div class="absolute top-0 right-0 w-1/2 h-full hidden lg:block">
+          <img alt="Team Collaboration" class="w-full h-full object-cover mix-blend-overlay opacity-60"
+            data-alt="Diverse group of creative professionals collaborating in a brightly lit modern office with large windows"
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn4Bqf188fYT3HpPh7YMLGtKyvlA2HUrt5m9p39YGWptinHmu1jHxVmpFtce7bjw8nNBwiqMn2EIhpr8TDLuhyaVzPOHo4V9iYKZ2cTHnDEkzw57tLlKO5vPRtyi7g9sJ9qo0q3Y_mjKq82Qzx3ycd78PFGRH6Q2MXupiqORu6hb_Wq7FT8Iaq1-RztZP-uqSuE1C_wHoqv_XnsVUgV4w1mefpUmgrYO5dIU9U0Og3t5FL0Lj6oBUWhs4M5wKQtrgiWuZIT7ytyj-L" />
+        </div>
+        <div class="relative z-10 max-w-2xl">
+          <h2 class="font-headline text-4xl md:text-5xl text-white font-extrabold mb-8 leading-tight">Hơn cả một công
+            việc. Một di sản.</h2>
+          <p class="text-primary-fixed text-lg mb-10 leading-relaxed font-body">
+            Tại VTT Careers, chúng tôi không chỉ lấp đầy chỗ trống. Chúng tôi nuôi dưỡng các hệ sinh thái nơi tài năng
+            có thể phát triển và định hình tương lai của công nghệ. Tham gia một nền văn hóa được xây dựng trên sự tự
+            chủ, tinh thông và mục đích.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button
+              class="bg-white text-primary px-8 py-4 rounded-lg font-headline font-bold hover:bg-surface-container-high transition-all">Khám
+              phá văn hóa</button>
+            <button
+              class="text-white border border-white/30 px-8 py-4 rounded-lg font-headline font-bold hover:bg-white/10 transition-all">Xem
+              phim thương hiệu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#f8f9fa] dark:bg-slate-950 py-12 mt-auto">
+    <div
+      class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 px-12 border-t border-slate-200 dark:border-slate-800 pt-12">
+      <div>
+        <span
+          class="font-manrope font-bold text-slate-400 text-lg mb-6 block uppercase tracking-widest flex items-center gap-2"><span
+            class="material-symbols-outlined text-primary bg-primary-fixed p-1 rounded-lg text-sm">work</span>VTT
+          CAREERS</span>
+        <p class="text-slate-500 font-inter text-xs tracking-wider uppercase mb-4">© 2026 VTT Team. MD3 UI Upgrade.</p>
+      </div>
+      <div class="flex flex-wrap gap-x-8 gap-y-4 md:justify-end">
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Chính sách bảo mật</a>
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Điều khoản dịch vụ</a>
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Hỗ trợ</a>
+        <a class="font-inter text-xs tracking-wider uppercase text-slate-500 hover:text-[#005da7] transition-colors"
+          href="#">Tuyển dụng</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { api } from "../shared/api.js";
+    import { renderCandidateNav, showToast } from "../shared/ui.js";
+    import { formatCurrency, timeAgo } from "../shared/utils.js";
+
+    document.getElementById("candidate-nav").innerHTML = renderCandidateNav("home");
+
+    const featuredEl = document.getElementById("featured-jobs");
+    const loadingEl = document.getElementById("loading");
+
+    function renderCard(job) {
+      const detailParams = new URLSearchParams();
+      if (job.applyUrl) detailParams.set("slug", job.applyUrl);
+      if (job.id) detailParams.set("id", job.id);
+
+      let basePath = window.location.pathname;
+      let targetFile = "job-detail";
+      if (basePath.endsWith('.html')) {
+        targetFile = "job-detail.html";
+      }
+
+      if (!basePath.endsWith('/')) {
+        const parts = basePath.split('/');
+        const last = parts[parts.length - 1];
+        if (last.includes('.')) {
+          parts.pop();
+        } else if (last === 'candidate') {
+          // ignore
+        } else {
+          // It's a clean url like /candidate/jobs -> remove 'jobs' to get '/candidate/'
+          const pages = ['index', 'jobs', 'job-detail', 'about'];
+          if (pages.includes(last)) parts.pop();
+        }
+        basePath = parts.join('/') + '/';
+      }
+      if (!basePath.endsWith('/')) basePath += '/';
+      const detailHref = basePath + targetFile + "?" + detailParams.toString();
+      return `
+        <a href="${detailHref}" class="js-job-link group bg-surface-container-lowest p-8 rounded-xl transition-all duration-300 hover:bg-primary-fixed/20 shadow-[0px_4px_12px_rgba(25,28,29,0.03)] border border-outline-variant/30" data-job-id="${job.id || ""}" data-job-slug="${job.applyUrl || ""}">
+          <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-primary transition-colors">
+              <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">terminal</span>
+            </div>
+            <span class="bg-secondary-container/50 text-on-secondary-container px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">${job.status || "ACTIVE"}</span>
+          </div>
+          <h3 class="font-headline text-xl text-on-surface font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2">${job.title || "VTT Intern"}</h3>
+          <p class="text-secondary font-body text-sm mb-6 line-clamp-2">${job.description ? job.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...' : ''}</p>
+          
+          <div class="flex items-center gap-4 text-outline text-sm font-medium mt-6">
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-base text-primary">location_on</span>
+              ${job.location || "Toàn quốc"}
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-base text-primary">payments</span>
+              ${formatCurrency(job.salaryFrom, job.salaryTo, job.unit || "VND")}
+            </div>
+          </div>
+          
+          <div class="mt-6 pt-4 border-t border-outline-variant/30 flex items-center justify-between text-xs text-on-surface-variant font-bold uppercase tracking-wide">
+            <span class="bg-surface-container px-2.5 py-1 rounded-md">${job.workTime || "Full-time"}</span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> ${timeAgo(job.publishedAt || job.createdAt)}</span>
+          </div>
+        </a>
+      `;
+    }
+
+    async function loadJobs() {
+      try {
+        let jobs = await api("/base/jobs/public", { auth: false });
+        jobs = jobs?.data || jobs?.content || (Array.isArray(jobs) ? jobs : []);
+        loadingEl.style.display = 'none';
+
+        if (!Array.isArray(jobs) || !jobs.length) {
+          featuredEl.innerHTML = `
+            <div class="col-span-full py-20 text-center border-2 border-dashed border-outline-variant rounded-3xl bg-surface-container-lowest">
+              <div class="w-20 h-20 bg-surface-container-low rounded-2xl flex items-center justify-center mx-auto mb-5 text-outline">
+                <span class="material-symbols-outlined text-4xl">inbox</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-on-surface font-headline">Chưa có cơ hội việc làm nào</h3>
+              <p class="text-on-surface-variant font-medium mt-2 max-w-sm mx-auto">Hiện tại hệ thống chưa phát hành việc làm Công khai. Vui lòng quay lại sau.</p>
+            </div>
+          `;
+          return;
+        }
+        featuredEl.innerHTML = jobs.slice(0, 6).map(renderCard).join("");
+      } catch (error) {
+        loadingEl.style.display = 'none';
+        showToast("error", `Lỗi load dữ liệu: ${error.message}`);
+      }
+    }
+
+    featuredEl.addEventListener("click", (e) => {
+      const link = e.target.closest(".js-job-link");
+      if (!link) return;
+      sessionStorage.setItem("candidate:lastSelectedJob", JSON.stringify({
+        id: link.dataset.jobId || "",
+        slug: link.dataset.jobSlug || ""
+      }));
+    });
+
+    loadJobs();
+  </script>
+</body>
+
+</html>

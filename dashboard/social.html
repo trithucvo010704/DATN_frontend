@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Social Hub — HR Workspace</title>
+    <script src="../shared/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/app.css" />
+</head>
+
+<body class="bg-surface text-on-surface font-body selection:bg-primary-fixed selection:text-on-primary-fixed">
+    <div class="flex min-h-screen overflow-hidden" id="layout"></div>
+
+    <script type="module">
+        import { guardPage, getAuthUser } from "../shared/auth.js";
+        import { renderSidebar } from "../shared/ui.js";
+        import { api } from "../shared/api.js";
+        import { API_BASE } from "../shared/config.js";
+
+        if (!guardPage()) throw new Error("Not authenticated");
+        const user = getAuthUser();
+
+        document.getElementById("layout").innerHTML = `
+      ${renderSidebar("social")}
+      <main class="flex-1 flex flex-col h-screen bg-slate-50 min-w-0 overflow-hidden">
+        <header class="sticky top-0 z-40 h-16 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 w-full">
+          <div class="flex flex-1 max-w-xl">
+            <h2 class="text-xl font-bold text-slate-800 font-headline tracking-tight">AI Social Hub</h2>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="h-6 w-px bg-slate-200"></div>
+            <div class="flex items-center gap-3">
+              <div class="text-right hidden sm:block">
+                <p class="text-sm font-bold text-slate-800">${user?.companyName || "HR Admin"}</p>
+                <p class="text-xs text-slate-500">Executive HR</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold"><span class="material-symbols-outlined">person</span></div>
+            </div>
+          </div>
+        </header>
+
+        <section class="p-6 flex-1 flex flex-col overflow-y-auto w-full mx-auto max-w-6xl space-y-5">
+          <!-- Title -->
+          <div class="space-y-1">
+            <h1 class="text-2xl font-extrabold text-slate-900 font-headline tracking-tight flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary text-3xl">hub</span>
+              AI Social Hub
+            </h1>
+            <p class="text-slate-500 font-medium text-sm">Quản lý Agent 2 (Social Poster) & Agent 3 (Social Monitor) — Tự động đăng bài & phản hồi bình luận</p>
+          </div>
+
+          <!-- Panel 1: Status Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="status-cards">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center"><span class="material-symbols-outlined text-emerald-600 text-xl">hearing</span></div>
+                <div>
+                  <p class="text-xs text-slate-500 font-medium">Agent 3 — Social Monitor</p>
+                  <p class="text-sm font-bold text-slate-800">Webhook Listener</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2" id="webhook-status">
+                <span class="material-symbols-outlined animate-spin text-primary text-sm">progress_activity</span>
+                <span class="text-xs text-slate-400">Đang kiểm tra...</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-xl">share</span></div>
+                <div>
+                  <p class="text-xs text-slate-500 font-medium">Agent 2 — Social Poster</p>
+                  <p class="text-sm font-bold text-slate-800">RPA + Facebook</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                <span class="text-xs text-emerald-600 font-semibold">Sẵn sàng đăng bài</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center"><span class="material-symbols-outlined text-violet-600 text-xl">forum</span></div>
+                <div>
+                  <p class="text-xs text-slate-500 font-medium">Kênh Web — Q&A</p>
+                  <p class="text-sm font-bold text-slate-800">Candidate Portal</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2" id="qa-count-status">
+                <span class="material-symbols-outlined animate-spin text-primary text-sm">progress_activity</span>
+                <span class="text-xs text-slate-400">Đang tải...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-col layout for panels 2 & 3 -->
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-5 flex-1 min-h-0">
+
+            <!-- Panel 2: Q&A History -->
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-0 overflow-hidden">
+              <div class="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-violet-500">chat</span>
+                  <h3 class="font-bold text-slate-800 font-headline">Lịch sử Q&A trên Website</h3>
+                </div>
+                <span id="qa-count-badge" class="bg-violet-50 text-violet-600 text-xs font-bold px-2.5 py-1 rounded-full">0</span>
+              </div>
+              <div id="qa-list" class="flex-1 overflow-y-auto p-4 space-y-0">
+                <div class="text-center py-10">
+                  <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span>
+                  <p class="text-slate-400 text-sm mt-2">Đang tải bình luận...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Social Poster -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+              <div class="p-5 border-b border-slate-100 flex items-center gap-2 shrink-0">
+                <span class="material-symbols-outlined text-primary">campaign</span>
+                <h3 class="font-bold text-slate-800 font-headline">Đăng bài tuyển dụng</h3>
+              </div>
+              <div class="p-5 flex-1 flex flex-col space-y-4">
+                <!-- Job Select -->
+                <div>
+                  <label class="text-xs font-semibold text-slate-500 mb-1.5 block uppercase tracking-wide">Chọn việc làm</label>
+                  <select id="post-job-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none">
+                    <option value="">Đang tải danh sách...</option>
+                  </select>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 flex flex-col">
+                  <label class="text-xs font-semibold text-slate-500 mb-1.5 block uppercase tracking-wide">Nội dung bài đăng</label>
+                  <textarea id="post-content" rows="6" placeholder="Nhấn 'AI Viết nội dung' để AI tự động sinh bài đăng, hoặc tự viết..."
+                    class="flex-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2">
+                  <button id="btn-ai-write" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">auto_awesome</span> AI Viết nội dung
+                  </button>
+                  <button id="btn-post-fb" class="flex-1 bg-primary hover:bg-primary-container text-on-primary text-xs font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                    <span class="material-symbols-outlined text-sm">send</span> Đăng lên Facebook
+                  </button>
+                </div>
+
+                <!-- Result -->
+                <div id="post-result" class="hidden"></div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    `;
+
+        // ========== LOGIC ==========
+
+        // --- Panel 1: Check Webhook Status ---
+        async function checkWebhookStatus() {
+            const el = document.getElementById("webhook-status");
+            try {
+                const res = await fetch(API_BASE + "/api/webhook/facebook?hub.mode=subscribe&hub.verify_token=vtt_careers_webhook_token_2026&hub.challenge=HEALTH_CHECK");
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text === "HEALTH_CHECK") {
+                        el.innerHTML = `<div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div><span class="text-xs text-emerald-600 font-semibold">Kết nối • Webhook đang lắng nghe</span>`;
+                    } else {
+                        el.innerHTML = `<div class="w-2 h-2 bg-amber-500 rounded-full"></div><span class="text-xs text-amber-600 font-semibold">Phản hồi không đúng</span>`;
+                    }
+                } else {
+                    el.innerHTML = `<div class="w-2 h-2 bg-red-500 rounded-full"></div><span class="text-xs text-red-600 font-semibold">Mất kết nối</span>`;
+                }
+            } catch (e) {
+                el.innerHTML = `<div class="w-2 h-2 bg-red-500 rounded-full"></div><span class="text-xs text-red-600 font-semibold">Backend không phản hồi</span>`;
+            }
+        }
+
+        // --- Panel 2: Load Q&A ---
+        async function loadQA() {
+            const list = document.getElementById("qa-list");
+            const badge = document.getElementById("qa-count-badge");
+            const countStatus = document.getElementById("qa-count-status");
+            try {
+                const raw = await api("/public/jobs/comments/recent", { auth: false });
+                const comments = Array.isArray(raw) ? raw : [];
+                badge.textContent = comments.length;
+                countStatus.innerHTML = `<div class="w-2 h-2 bg-violet-500 rounded-full"></div><span class="text-xs text-violet-600 font-semibold">${comments.length} câu hỏi đã trả lời</span>`;
+
+                if (comments.length === 0) {
+                    list.innerHTML = `<div class="text-center py-10"><span class="material-symbols-outlined text-4xl text-slate-200">forum</span><p class="text-slate-400 text-sm mt-2">Chưa có câu hỏi nào</p></div>`;
+                    return;
+                }
+
+                const avatarColors = ['bg-blue-500', 'bg-emerald-500', 'bg-orange-500', 'bg-violet-500', 'bg-cyan-500', 'bg-rose-500'];
+                list.innerHTML = comments.map((c, i) => {
+                    const initial = (c.guestName || "?").charAt(0).toUpperCase();
+                    const color = avatarColors[i % avatarColors.length];
+                    const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+                    const job = c.jobTitle || "";
+
+                    let reply = c.aiReply || "";
+                    if (reply.length > 150) reply = reply.substring(0, 150) + "...";
+
+                    return `
+              <div class="${i > 0 ? 'border-t border-slate-100 pt-3.5 mt-3.5' : ''}">
+                <div class="flex gap-3 items-start">
+                  <div class="w-8 h-8 rounded-lg ${color} text-white flex items-center justify-center text-xs font-bold shrink-0">${initial}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-sm font-bold text-slate-800">${c.guestName}</span>
+                      ${job ? `<span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-medium truncate max-w-[150px]" title="${job}">${job}</span>` : ''}
+                      <span class="text-[10px] text-slate-400 ml-auto shrink-0">${date}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${c.content}</p>
+                    ${reply ? `
+                      <div class="mt-2 bg-primary/5 border border-primary/10 rounded-lg px-3 py-2">
+                        <div class="flex items-center gap-1 mb-1">
+                          <span class="material-symbols-outlined text-primary text-xs">smart_toy</span>
+                          <span class="text-[10px] font-bold text-primary">AI Reply</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${reply}</p>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>`;
+                }).join("");
+
+            } catch (err) {
+                console.error("Load Q&A error:", err);
+                list.innerHTML = `<div class="text-center py-10"><span class="material-symbols-outlined text-2xl text-slate-300">error</span><p class="text-slate-400 text-sm mt-2">Không thể tải dữ liệu</p></div>`;
+                countStatus.innerHTML = `<div class="w-2 h-2 bg-red-500 rounded-full"></div><span class="text-xs text-red-600 font-semibold">Lỗi tải dữ liệu</span>`;
+            }
+        }
+
+        // --- Panel 3: Load Jobs & Post ---
+        async function loadJobs() {
+            const select = document.getElementById("post-job-select");
+            try {
+                const data = await api("/base/jobs/public?page=1&limit=50");
+                const jobs = data?.data || (Array.isArray(data) ? data : []);
+                if (Array.isArray(jobs) && jobs.length > 0) {
+                    select.innerHTML = `<option value="">— Chọn việc làm —</option>` +
+                        jobs.map(j => `<option value="${j.id}" data-title="${j.title || ''}" data-desc="${(j.description || '').substring(0, 200)}" data-location="${j.location || ''}" data-salary="${j.salaryFrom || ''}${j.salaryTo ? '-' + j.salaryTo : ''}">${j.title}</option>`).join("");
+                } else {
+                    select.innerHTML = `<option value="">Không có việc làm nào</option>`;
+                }
+            } catch (err) {
+                select.innerHTML = `<option value="">Không tải được danh sách</option>`;
+            }
+        }
+
+        // AI Write content
+        document.getElementById("btn-ai-write")?.addEventListener("click", async () => {
+            const select = document.getElementById("post-job-select");
+            const textarea = document.getElementById("post-content");
+            const btn = document.getElementById("btn-ai-write");
+            const opt = select.selectedOptions[0];
+
+            if (!select.value) { alert("Vui lòng chọn việc làm trước"); return; }
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> AI đang viết...`;
+
+            try {
+                const result = await api("/api/agent/social/preview", {
+                    method: "POST",
+                    body: {
+                        jobId: select.value,
+                        jdTitle: opt?.dataset?.title || "",
+                        jdContent: opt?.dataset?.desc || "",
+                        location: opt?.dataset?.location || "",
+                        salary: opt?.dataset?.salary || "",
+                        draftOnly: true
+                    }
+                });
+                textarea.value = result?.formattedContent || result?.content || JSON.stringify(result, null, 2);
+            } catch (err) {
+                textarea.value = `[Lỗi] ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span class="material-symbols-outlined text-sm">auto_awesome</span> AI Viết nội dung`;
+            }
+        });
+
+        // Post to Facebook
+        document.getElementById("btn-post-fb")?.addEventListener("click", async () => {
+            const select = document.getElementById("post-job-select");
+            const textarea = document.getElementById("post-content");
+            const btn = document.getElementById("btn-post-fb");
+            const resultDiv = document.getElementById("post-result");
+
+            if (!select.value) { alert("Vui lòng chọn việc làm"); return; }
+            if (!textarea.value.trim()) { alert("Vui lòng nhập hoặc sinh nội dung bài đăng"); return; }
+            if (!confirm("Xác nhận đăng bài lên Facebook Page?")) return;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Đang đăng...`;
+
+            try {
+                const opt = select.selectedOptions[0];
+                const result = await api("/api/agent/social/post", {
+                    method: "POST",
+                    body: {
+                        jobId: select.value,
+                        jdTitle: opt?.dataset?.title || "",
+                        jdContent: textarea.value,
+                        location: opt?.dataset?.location || "",
+                        salary: opt?.dataset?.salary || "",
+                        draftOnly: false
+                    }
+                });
+                resultDiv.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-3 mt-2";
+                resultDiv.innerHTML = `<div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600 text-lg">check_circle</span><div><p class="text-xs font-bold text-emerald-700">Đăng bài thành công!</p><p class="text-[10px] text-emerald-600">Bài viết đã xuất hiện trên Facebook Page</p></div></div>`;
+            } catch (err) {
+                resultDiv.className = "bg-red-50 border border-red-200 rounded-xl p-3 mt-2";
+                resultDiv.innerHTML = `<div class="flex items-center gap-2"><span class="material-symbols-outlined text-red-600 text-lg">error</span><div><p class="text-xs font-bold text-red-700">Đăng bài thất bại</p><p class="text-[10px] text-red-600">${err.message}</p></div></div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span class="material-symbols-outlined text-sm">send</span> Đăng lên Facebook`;
+            }
+        });
+
+        // --- Init ---
+        checkWebhookStatus();
+        loadQA();
+        loadJobs();
+    </script>
+</body>
+
+</html>
