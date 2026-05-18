@@ -103,6 +103,13 @@
   .input-field {
     @apply w-full rounded-xl border border-transparent bg-surface-container-low px-4 py-3 text-sm font-body text-on-surface transition-all focus:border-primary focus:ring-2 focus:ring-primary-fixed outline-variant outline-[20%] disabled:bg-surface-container disabled:text-outline;
   }
+
+  /* Fallback for radio pills in case Tailwind JIT misses peer-checked dynamic classes */
+  input[type="radio"].peer:checked + div {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-color: var(--color-primary) !important;
+  }
 }
 
 ::-webkit-scrollbar {
