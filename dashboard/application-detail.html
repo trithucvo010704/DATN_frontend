@@ -219,13 +219,15 @@
           document.getElementById('evaluate-panel').classList.remove('hidden');
         }
 
-        if (applicationData.status !== APPLICATION_STATUS.FAIL) {
+        if (applicationData.status === APPLICATION_STATUS.NEW || applicationData.status === APPLICATION_STATUS.IN_PROCESS) {
           document.getElementById('header-actions').innerHTML = `
               <button onclick="openAgent4Dialog()" class="px-5 py-2 md:py-2.5 bg-[#e0f2fe] text-[#0284c7] hover:bg-[#bae6fd] border border-[#7dd3fc] rounded-xl font-bold flex items-center gap-1.5 transition-colors shadow-sm hover:shadow">
                 <span class="material-symbols-outlined text-lg">calendar_clock</span> 
                 <span class="hidden sm:inline">AI Lập Lịch</span>
               </button>
            `;
+        } else {
+          document.getElementById('header-actions').innerHTML = '';
         }
 
       } catch (err) {

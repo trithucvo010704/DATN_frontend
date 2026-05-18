@@ -99,7 +99,7 @@
             container.innerHTML = items.map(n => {
                const style = TYPE_ICONS[n.type] || TYPE_ICONS.APPLICATION_NEW;
                return `
-            <div class="bg-white p-5 rounded-xl border ${n.isRead ? 'border-slate-100 opacity-70' : 'border-blue-200 border-l-4 border-l-blue-500'} flex items-start gap-4 hover:shadow-sm transition-all cursor-default shadow-sm group" data-id="${n.id}">
+            <div class="bg-white p-5 rounded-xl border ${n.isRead ? 'border-slate-200 bg-slate-50/30' : 'border-blue-200 border-l-4 border-l-blue-500'} flex items-start gap-4 hover:shadow-sm transition-all cursor-default shadow-sm group" data-id="${n.id}">
               <div class="w-10 h-10 ${style.bg} ${style.color} rounded-full flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]">${style.icon}</span>
               </div>

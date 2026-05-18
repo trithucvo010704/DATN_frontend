@@ -38,6 +38,12 @@
     if (!guardPage()) throw new Error("Not authenticated");
     const user = getAuthUser();
 
+    let allJobs = [];
+    let currentPage = 1;
+    let totalPages = 1;
+    const limit = 6;
+    let currentSearch = "";
+
     document.getElementById("layout").innerHTML = `
       ${renderSidebar("jobs")}
       <main class="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
@@ -147,7 +153,7 @@
             </div>
 
             <!-- Card-Based List -->
-            <div id="job-list" class="grid grid-cols-1 gap-4">
+            <div id="job-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <!-- Loading State -->
               <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500">
                 <span class="material-symbols-outlined animate-spin text-4xl mb-2 text-primary">progress_activity</span>
@@ -206,17 +212,10 @@
             </div>
           </div>
         </div>
-
       </main>
     `;
 
-    let allJobs = [];
-    let currentPage = 1;
-    let totalPages = 1;
-    let limit = 10;
-    let currentSearch = "";
-
-    function renderTable() {
+     function renderTable() {
       const container = document.getElementById("job-list");
       const filtered = allJobs.filter(j => (j.title || "").toLowerCase().includes(currentSearch.toLowerCase()));
 
@@ -235,7 +234,7 @@
 
       if (!view.length) {
         container.innerHTML = `
-          <div class="bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 flex flex-col items-center">
+          <div class="col-span-full bg-white p-12 rounded-xl text-center shadow-sm border border-slate-200 text-slate-500 flex flex-col items-center">
              <span class="material-symbols-outlined text-5xl mb-3 text-slate-300">search_off</span>
              <p class="font-bold text-lg text-slate-700">Không tìm thấy tin nào</p>
              <p class="text-sm mt-1">Vui lòng điều chỉnh lại bộ lọc tìm kiếm.</p>
@@ -244,51 +243,72 @@
         return;
       }
 
-      container.innerHTML = view.map(job => `
-        <div class="group bg-white p-6 rounded-xl flex flex-col lg:flex-row lg:items-center gap-6 hover:bg-[#f0f7ff] transition-all duration-300 border border-slate-200 shadow-sm hover:shadow hover:-translate-y-0.5">
-          <div class="flex-1 space-y-2 cursor-pointer" onclick="goToJobDetail('${job.id}', event)">
-            <div class="flex items-center gap-3">
-              <h4 class="text-xl font-headline font-bold text-slate-900 group-hover:text-primary transition-colors">${job.title || "Chưa có tiêu đề"}</h4>
-              ${statusBadge(job.status)}
+      container.innerHTML = view.map(job => {
+        let iconName = "work";
+        if (job.title && (job.title.toLowerCase().includes("code") || job.title.toLowerCase().includes("developer") || job.title.toLowerCase().includes("engineer") || job.title.toLowerCase().includes("ai"))) {
+          iconName = "terminal";
+        } else if (job.title && (job.title.toLowerCase().includes("design") || job.title.toLowerCase().includes("ui") || job.title.toLowerCase().includes("ux") || job.title.toLowerCase().includes("creative"))) {
+          iconName = "palette";
+        } else if (job.title && (job.title.toLowerCase().includes("marketing") || job.title.toLowerCase().includes("seo") || job.title.toLowerCase().includes("sale") || job.title.toLowerCase().includes("social"))) {
+          iconName = "campaign";
+        }
+
+        return `
+        <div class="group bg-white p-7 rounded-3xl border border-slate-200/80 shadow-[0_4px_20px_-4px_rgba(148,163,184,0.12)] hover:border-primary hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden flex flex-col min-h-[350px]">
+          <!-- Decorative Top Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary to-[#0284c7] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          
+          <div class="flex items-start justify-between mb-5 mt-1">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 border border-slate-100 text-[#005da7] flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-[#0284c7] group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/30 transition-all duration-300">
+              <span class="material-symbols-outlined text-[28px]">${iconName}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-500 font-medium mt-2">
-              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">payments</span> ${formatCurrency(job.salaryFrom, job.salaryTo, job.unit)}</span>
-              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">update</span> Cập nhật: ${formatDate(job.createdAt)}</span>
-              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-lg text-slate-400">timer</span> Hạn: ${job.deadline ? formatDate(job.deadline) : "N/A"}</span>
+            <div class="flex items-center gap-2">
+              ${statusBadge(job.status)}
             </div>
           </div>
           
-          <div class="flex items-center gap-8 px-6 py-4 lg:py-0 bg-slate-50 lg:bg-transparent rounded-xl lg:rounded-none lg:border-x lg:border-slate-200/60">
-            <div class="text-center">
-              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Ứng viên</p>
-              <p class="text-xl font-headline font-extrabold text-slate-800">N/A</p>
+          <div class="flex-1 space-y-3 cursor-pointer" onclick="goToJobDetail('${job.id}', event)">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded tracking-wide border border-primary/10 uppercase">
+                ${job.workTime || "Full-time"}
+              </span>
             </div>
-            <div class="text-center opacity-50">
-              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Phỏng vấn</p>
-              <p class="text-xl font-headline font-extrabold text-slate-800">0</p>
-            </div>
+            <h4 class="text-xl font-headline font-extrabold text-slate-800 leading-snug group-hover:text-primary transition-colors line-clamp-2">${job.title || "Chưa có tiêu đề"}</h4>
+            <p class="text-slate-500 text-sm font-body line-clamp-3 leading-relaxed">
+              ${job.description ? job.description.replace(/<[^>]*>?/gm, '').substring(0, 150) + '...' : 'Chưa cập nhật mô tả chi tiết cho tin tuyển dụng này.'}
+            </p>
           </div>
-
-          <div class="flex items-center gap-2">
-            <button onclick="goToJobDetail('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-primary/10 text-slate-500 hover:text-primary transition-all" title="Xem chi tiết / Chỉnh sửa">
-              <span class="material-symbols-outlined">visibility</span>
-            </button>
-            ${job.status === "INACTIVE" ? `
-              <button onclick="publishJob('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 transition-all" title="Publish tin">
-                <span class="material-symbols-outlined">rocket_launch</span>
+          
+          <div class="flex items-center gap-4 py-3.5 my-4 border-y border-slate-100/80 text-xs text-slate-500 font-medium">
+            <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#005da7]">payments</span> <span>${formatCurrency(job.salaryFrom, job.salaryTo, job.unit)}</span></div>
+            <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-[#005da7]">timer</span> <span>Hạn: ${job.deadline ? formatDate(job.deadline) : "N/A"}</span></div>
+          </div>
+          
+          <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> Cập nhật: ${formatDate(job.createdAt)}</span>
+            
+            <div class="flex items-center gap-1">
+              <button onclick="goToJobDetail('${job.id}', event)" class="p-1.5 rounded-lg bg-slate-50 hover:bg-primary/10 text-slate-400 hover:text-primary transition-colors cursor-pointer" title="Xem chi tiết / Chỉnh sửa">
+                <span class="material-symbols-outlined text-[18px]">visibility</span>
               </button>
-              <button onclick="deleteJob('${job.id}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container-low hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all" title="Xóa tin">
-                <span class="material-symbols-outlined">delete</span>
-              </button>
-            ` : ""}
-            ${job.status === "ACTIVE" ? `
-              <button onclick="openSocialModal('${job.id}', '${encodeURIComponent(job.title)}', event)" class="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-800 transition-all font-bold" title="Đăng Facebook (Agent 2)">
-                <span class="material-symbols-outlined">share</span>
-              </button>
-            ` : ""}
+              ${job.status === "INACTIVE" ? `
+                <button onclick="publishJob('${job.id}', event)" class="p-1.5 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-400 hover:text-emerald-600 transition-colors cursor-pointer" title="Publish tin">
+                  <span class="material-symbols-outlined text-[18px]">rocket_launch</span>
+                </button>
+                <button onclick="deleteJob('${job.id}', event)" class="p-1.5 rounded-lg bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors cursor-pointer" title="Xóa tin">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              ` : ""}
+              ${job.status === "ACTIVE" ? `
+                <button onclick="openSocialModal('${job.id}', '${encodeURIComponent(job.title)}', event)" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-800 transition-colors cursor-pointer font-bold" title="Đăng Facebook (Agent 2)">
+                  <span class="material-symbols-outlined text-[18px]">share</span>
+                </button>
+              ` : ""}
+            </div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     document.getElementById("search-input").addEventListener("input", (e) => {
