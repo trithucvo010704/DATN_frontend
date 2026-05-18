@@ -1,5 +1,6 @@
 import { ROUTES, APPLICATION_STATUS, JOB_STATUS } from "./config.js";
 import { getAuthUser } from "./auth.js";
+import { connectSSE } from "./sse.js";
 
 const toastRootId = "app-toast-root";
 
@@ -133,6 +134,11 @@ export function renderCandidateNav(active = "home") {
 }
 
 export function renderSidebar(active = "dashboard") {
+  try {
+    connectSSE();
+  } catch (err) {
+    console.error("SSE Connection auto-trigger failed", err);
+  }
   const user = getAuthUser();
   const mainItems = [
     { key: "dashboard", label: "Tổng Quan", href: ROUTES.dashboardHome, icon: "dashboard" },

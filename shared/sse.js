@@ -9,7 +9,7 @@ export function connectSSE() {
     const token = getToken();
     if (!token) return;
 
-    const url = `${API_BASE}/api/sse/subscribe?token=${token}`;
+    const url = `${API_BASE}/base/notifications/stream?token=${token}`;
     eventSource = new EventSource(url);
 
     eventSource.onmessage = (event) => {
@@ -18,6 +18,11 @@ export function connectSSE() {
             console.log("SSE Notification:", data);
 
             showToast("info", `🔔 ${data.title || "Thông báo mới"}: ${data.message || ""}`);
+
+            const navBell = document.getElementById("nav-bell");
+            if (navBell) {
+                navBell.classList.remove("hidden");
+            }
 
             document.dispatchEvent(new CustomEvent('notification-received', { detail: data }));
         } catch (err) {
