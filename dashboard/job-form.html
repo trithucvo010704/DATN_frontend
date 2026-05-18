@@ -545,10 +545,10 @@
         const data = rawResponse.data || rawResponse;
 
         let md = `## ${data.title || "Mô tả công việc"}\n\n${data.summary || ""}\n\n`;
-        if (data.responsibilities) md += `### Trách nhiệm công việc\n${data.responsibilities.map(r => `- ${r}`).join('\\n')}\n\n`;
-        if (data.requirements) md += `### Yêu cầu ứng viên\n${data.requirements.map(r => `- ${r}`).join('\\n')}\n\n`;
-        if (data.benefits) md += `### Quyền lợi\n${data.benefits.map(r => `- ${r}`).join('\\n')}\n\n`;
-        if (data.skills) md += `### Kỹ năng chuyên môn\n${data.skills.map(r => `- ${r}`).join('\\n')}\n\n`;
+        if (data.responsibilities) md += `### Trách nhiệm công việc\n${data.responsibilities.map(r => `- ${r}`).join('\n')}\n\n`;
+        if (data.requirements) md += `### Yêu cầu ứng viên\n${data.requirements.map(r => `- ${r}`).join('\n')}\n\n`;
+        if (data.benefits) md += `### Quyền lợi\n${data.benefits.map(r => `- ${r}`).join('\n')}\n\n`;
+        if (data.skills) md += `### Kỹ năng chuyên môn\n${data.skills.map(r => `- ${r}`).join('\n')}\n\n`;
 
         fDesc.value = md.trim();
         if (data.title && !fTitle.value.trim()) {
