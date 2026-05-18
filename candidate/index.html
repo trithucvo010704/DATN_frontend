@@ -2,6 +2,9 @@
 <html lang="vi">
 
 <head>
+  <script>
+    window.location.replace("./jobs.html?sortBy=updatedAt&sortDir=desc&page=1");
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VTT Careers - Nền tảng tuyển dụng chuyên nghiệp</title>
@@ -15,23 +18,20 @@
 
   <main class="flex-1">
     <!-- Hero Section -->
-    <section class="relative min-h-[600px] flex items-center justify-center overflow-hidden py-24">
+    <section class="relative min-h-[650px] flex items-center justify-center overflow-hidden py-28 bg-slate-900">
       <!-- Background Image -->
       <div class="absolute inset-0 z-0">
-        <img alt="Hero Background" class="w-full h-full object-cover" style="filter: brightness(0.6) contrast(1.1);"
+        <img alt="Hero Background" class="w-full h-full object-cover opacity-45 scale-105 transition-all duration-1000" style="filter: brightness(0.65) contrast(1.15);"
           src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?q=80&w=2940&auto=format&fit=crop" />
-        <div class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40"></div>
-      </div>
-      <!-- Content -->
-      <div class="relative z-10 w-full max-w-5xl px-6 text-center">
-        <h1 class="font-headline text-5xl md:text-7xl text-white font-extrabold mb-6 tracking-tight drop-shadow-lg">
-          Tương lai của bạn, <span class="text-primary tracking-normal drop-shadow-xl">sự nghiệp của bạn.</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40"></div>
+         <!-- Content -->
+      <div class="relative z-10 w-full max-w-5xl px-6 text-center space-y-8">
+        <h1 class="font-headline text-5xl md:text-7xl text-white font-extrabold mb-6 tracking-tight drop-shadow-2xl">
+          Tương lai của bạn, <span class="text-blue-400 tracking-normal drop-shadow-xl bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">sự nghiệp của bạn.</span>
         </h1>
-        <p class="text-white/95 text-xl md:text-2xl mb-12 max-w-3xl mx-auto font-body leading-relaxed drop-shadow-md">
-          Khám phá cơ hội nghề nghiệp hàng đầu tại VTT Careers. Dẫn lối thành công với những vị trí được tuyển chọn kỹ
-          lưỡng.
+        <p class="text-white/90 text-lg md:text-2xl max-w-3xl mx-auto font-body leading-relaxed drop-shadow-md">
+          Khám phá cơ hội nghề nghiệp hàng đầu tại VTT Careers. Dẫn lối thành công với những vị trí được tuyển chọn kỹ lưỡng.
         </p>
-
       </div>
     </section>
 
@@ -56,6 +56,100 @@
       </div>
 
       <div id="featured-jobs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- Why Choose Us & Process Section -->
+    <section class="py-24 bg-slate-50 border-y border-slate-200/60">
+      <div class="max-w-7xl mx-auto px-6 md:px-12">
+        <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+          <span class="text-primary font-label text-xs tracking-[0.2em] uppercase font-bold">VÌ SAO CHỌN VTT CAREERS?</span>
+          <h2 class="font-headline text-3xl md:text-4xl text-slate-800 font-extrabold tracking-tight">Kiến tạo tương lai cùng đội ngũ xuất sắc</h2>
+          <p class="text-slate-500 font-body text-base md:text-lg leading-relaxed">
+            Chúng tôi cam kết xây dựng một môi trường làm việc bền vững, nơi mỗi cá nhân đều có cơ hội phát huy tối đa tiềm năng sáng tạo của bản thân.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Card 1: Môi trường đổi mới -->
+          <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 flex flex-col gap-5 group">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+              <span class="material-symbols-outlined text-[24px]">psychology</span>
+            </div>
+            <h3 class="font-headline text-lg font-bold text-slate-800">Môi trường Đổi mới & AI</h3>
+            <p class="text-slate-500 text-sm leading-relaxed font-body">
+              Ứng dụng các công nghệ tiên tiến nhất và các giải pháp AI đột phá vào quy trình làm việc thực tế, giúp tối ưu hóa hiệu suất và khơi nguồn sáng tạo không giới hạn.
+            </p>
+          </div>
+
+          <!-- Card 2: Lộ trình rõ ràng -->
+          <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 flex flex-col gap-5 group">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
+              <span class="material-symbols-outlined text-[24px]">trending_up</span>
+            </div>
+            <h3 class="font-headline text-lg font-bold text-slate-800">Lộ trình Phát triển Rõ ràng</h3>
+            <p class="text-slate-500 text-sm leading-relaxed font-body">
+              Chương trình đào tạo chuyên sâu cùng mentor giàu kinh nghiệm đồng hành suốt chặng đường sự nghiệp, hỗ trợ thăng tiến rõ ràng lên các vị trí quản lý và kỹ sư cấp cao.
+            </p>
+          </div>
+
+          <!-- Card 3: Đãi ngộ xứng đáng -->
+          <div class="bg-white p-8 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 border border-slate-100 flex flex-col gap-5 group">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors duration-300">
+              <span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+            </div>
+            <h3 class="font-headline text-lg font-bold text-slate-800">Đãi ngộ & Phúc lợi Toàn diện</h3>
+            <p class="text-slate-500 text-sm leading-relaxed font-body">
+              Mức lương cạnh tranh theo năng lực thực tế, thưởng KPI hấp dẫn, bảo hiểm chăm sóc sức khỏe toàn diện và nhiều hoạt động team building gắn kết văn hóa doanh nghiệp độc đáo.
+            </p>
+          </div>
+        </div>
+
+        <!-- Recruitment Process Step-by-Step -->
+        <div class="mt-20 pt-16 border-t border-slate-200/60">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <span class="text-primary font-label text-xs tracking-[0.2em] uppercase font-bold">QUY TRÌNH TUYỂN DỤNG</span>
+            <h2 class="font-headline text-2xl md:text-3xl text-slate-800 font-extrabold tracking-tight">Hành trình gia nhập VTT Careers</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 relative">
+            <!-- Step 1 -->
+            <div class="flex flex-col items-center text-center space-y-4 group">
+              <div class="w-16 h-16 rounded-full bg-blue-50 text-primary border border-blue-100 flex items-center justify-center font-headline text-xl font-bold group-hover:bg-primary group-hover:text-white group-hover:scale-105 transition-all duration-300">
+                1
+              </div>
+              <h4 class="font-headline text-base font-bold text-slate-800">Nộp Hồ Sơ</h4>
+              <p class="text-slate-500 text-xs leading-relaxed font-body max-w-[200px]">Chọn vị trí phù hợp trên cổng thông tin tuyển dụng và gửi CV chỉ với vài thao tác đơn giản.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex flex-col items-center text-center space-y-4 group">
+              <div class="w-16 h-16 rounded-full bg-blue-50 text-primary border border-blue-100 flex items-center justify-center font-headline text-xl font-bold group-hover:bg-primary group-hover:text-white group-hover:scale-105 transition-all duration-300">
+                2
+              </div>
+              <h4 class="font-headline text-base font-bold text-slate-800">Sàng Lọc Hồ Sơ</h4>
+              <p class="text-slate-500 text-xs leading-relaxed font-body max-w-[200px]">Đội ngũ nhân sự chuyên nghiệp đánh giá hồ sơ và liên hệ trao đổi định hướng ban đầu.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex flex-col items-center text-center space-y-4 group">
+              <div class="w-16 h-16 rounded-full bg-blue-50 text-primary border border-blue-100 flex items-center justify-center font-headline text-xl font-bold group-hover:bg-primary group-hover:text-white group-hover:scale-105 transition-all duration-300">
+                3
+              </div>
+              <h4 class="font-headline text-base font-bold text-slate-800">Đánh Giá Năng Lực</h4>
+              <p class="text-slate-500 text-xs leading-relaxed font-body max-w-[200px]">Trải qua các vòng phỏng vấn chuyên môn sâu sắc cùng hội đồng kỹ thuật và quản lý tuyển dụng.</p>
+            </div>
+
+            <!-- Step-by-Step 4 -->
+            <div class="flex flex-col items-center text-center space-y-4 group">
+              <div class="w-16 h-16 rounded-full bg-blue-50 text-primary border border-blue-100 flex items-center justify-center font-headline text-xl font-bold group-hover:bg-primary group-hover:text-white group-hover:scale-105 transition-all duration-300">
+                4
+              </div>
+              <h4 class="font-headline text-base font-bold text-slate-800">Nhận Offer & Onboard</h4>
+              <p class="text-slate-500 text-xs leading-relaxed font-body max-w-[200px]">Nhận thư mời nhận việc chính thức với chế độ đãi ngộ hấp dẫn và bắt đầu hành trình tại VTT.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Company Banner / CTA -->
@@ -120,6 +214,11 @@
     const featuredEl = document.getElementById("featured-jobs");
     const loadingEl = document.getElementById("loading");
 
+    window.handleHeroSearch = () => {
+      const q = document.getElementById("hero-search").value.trim();
+      window.location.href = './jobs.html?q=' + encodeURIComponent(q);
+    };
+
     function renderCard(job) {
       const detailParams = new URLSearchParams();
       if (job.applyUrl) detailParams.set("slug", job.applyUrl);
@@ -139,7 +238,6 @@
         } else if (last === 'candidate') {
           // ignore
         } else {
-          // It's a clean url like /candidate/jobs -> remove 'jobs' to get '/candidate/'
           const pages = ['index', 'jobs', 'job-detail', 'about'];
           if (pages.includes(last)) parts.pop();
         }
@@ -147,30 +245,44 @@
       }
       if (!basePath.endsWith('/')) basePath += '/';
       const detailHref = basePath + targetFile + "?" + detailParams.toString();
+      
+      let iconName = "work";
+      if (job.title && (job.title.toLowerCase().includes("code") || job.title.toLowerCase().includes("developer") || job.title.toLowerCase().includes("engineer") || job.title.toLowerCase().includes("ai"))) {
+        iconName = "terminal";
+      } else if (job.title && (job.title.toLowerCase().includes("design") || job.title.toLowerCase().includes("ui") || job.title.toLowerCase().includes("ux") || job.title.toLowerCase().includes("creative"))) {
+        iconName = "palette";
+      } else if (job.title && (job.title.toLowerCase().includes("marketing") || job.title.toLowerCase().includes("seo") || job.title.toLowerCase().includes("sale") || job.title.toLowerCase().includes("social"))) {
+        iconName = "campaign";
+      }
+
       return `
-        <a href="${detailHref}" class="js-job-link group bg-surface-container-lowest p-8 rounded-xl transition-all duration-300 hover:bg-primary-fixed/20 shadow-[0px_4px_12px_rgba(25,28,29,0.03)] border border-outline-variant/30" data-job-id="${job.id || ""}" data-job-slug="${job.applyUrl || ""}">
-          <div class="flex justify-between items-start mb-6">
-            <div class="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-primary transition-colors">
-              <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">terminal</span>
-            </div>
-            <span class="bg-secondary-container/50 text-on-secondary-container px-3 py-1 rounded text-xs font-bold uppercase tracking-wider">${job.status || "ACTIVE"}</span>
-          </div>
-          <h3 class="font-headline text-xl text-on-surface font-bold mb-2 group-hover:text-primary transition-colors line-clamp-2">${job.title || "VTT Intern"}</h3>
-          <p class="text-secondary font-body text-sm mb-6 line-clamp-2">${job.description ? job.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...' : ''}</p>
+        <a href="${detailHref}" class="js-job-link group bg-white p-8 rounded-3xl transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:-translate-y-1.5 border border-slate-200/80 relative overflow-hidden flex flex-col min-h-[360px]" data-job-id="${job.id || ""}" data-job-slug="${job.applyUrl || ""}">
+          <!-- Decorative Top Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           
-          <div class="flex items-center gap-4 text-outline text-sm font-medium mt-6">
-            <div class="flex items-center gap-1">
-              <span class="material-symbols-outlined text-base text-primary">location_on</span>
+          <div class="flex justify-between items-start mb-6">
+            <div class="w-14 h-14 bg-gradient-to-br from-blue-50 to-slate-100 border border-slate-100 text-primary group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-cyan-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/20 transition-all duration-300 rounded-2xl flex items-center justify-center">
+              <span class="material-symbols-outlined text-[28px]">${iconName}</span>
+            </div>
+            <span class="bg-primary/10 text-primary border border-primary/10 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">${job.workTime || "Full-time"}</span>
+          </div>
+          
+          <h3 class="font-headline text-xl text-slate-800 font-extrabold mb-2 group-hover:text-primary transition-colors line-clamp-2 leading-snug">${job.title || "VTT Intern"}</h3>
+          <p class="text-slate-500 font-body text-sm mb-6 flex-1 line-clamp-3 leading-relaxed">${job.description ? job.description.replace(/<[^>]*>?/gm, '').substring(0, 120) + '...' : 'Tìm hiểu mô tả công việc hấp dẫn tại VTT Careers ngay hôm nay.'}</p>
+          
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium py-3 border-y border-slate-100">
+            <div class="flex items-center gap-1.5 text-slate-500">
+              <span class="material-symbols-outlined text-lg text-primary">location_on</span>
               ${job.location || "Toàn quốc"}
             </div>
-            <div class="flex items-center gap-1">
-              <span class="material-symbols-outlined text-base text-primary">payments</span>
+            <div class="flex items-center gap-1.5 text-slate-500">
+              <span class="material-symbols-outlined text-lg text-primary">payments</span>
               ${formatCurrency(job.salaryFrom, job.salaryTo, job.unit || "VND")}
             </div>
           </div>
           
-          <div class="mt-6 pt-4 border-t border-outline-variant/30 flex items-center justify-between text-xs text-on-surface-variant font-bold uppercase tracking-wide">
-            <span class="bg-surface-container px-2.5 py-1 rounded-md">${job.workTime || "Full-time"}</span>
+          <div class="mt-5 flex items-center justify-between text-xs text-slate-400 font-semibold">
+            <span class="flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-md text-slate-500 border border-slate-100">Hot Job</span>
             <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> ${timeAgo(job.publishedAt || job.createdAt)}</span>
           </div>
         </a>
