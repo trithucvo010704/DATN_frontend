@@ -136,11 +136,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Targets (Link
-                        nhóm/tường FB) *</label>
-                    <textarea id="social-targets" rows="2"
-                        placeholder="https://www.facebook.com/groups/..., https://facebook.com/me"
-                        class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none">https://www.facebook.com/me</textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-widest">Kênh Đăng Facebook *</label>
+                    <select id="social-targets" class="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-4 py-3 text-sm outline-none font-semibold text-slate-800">
+                        <option value="https://www.facebook.com/vtt.careers.page">Kênh 1: Fanpage tuyển dụng (vtt.careers.page)</option>
+                        <option value="https://www.facebook.com/groups/1279318687017264">Kênh 2: Group tuyển dụng (Groups)</option>
+                        <option value="https://www.facebook.com/me" selected>Kênh 3: Trang cá nhân (Timeline cá nhân)</option>
+                    </select>
                 </div>
 
                 <div id="agent2-result" class="hidden">
@@ -376,11 +377,19 @@
                 }
 
                 if (detail.status === "ACTIVE") {
-                    actions += `
-            <button id="btn-social" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0866FF] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 hover:bg-[#0753d3] transition-all cursor-pointer text-sm">
-              <span class="material-symbols-outlined text-lg">share</span> Đăng Facebook
-            </button>
-          `;
+                    if (detail.facebookPostId && detail.facebookPostId.trim()) {
+                        actions += `
+              <button disabled class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-350 text-slate-600 border border-slate-300 font-bold rounded-xl text-sm cursor-not-allowed shadow-none" title="Tin tuyển dụng này đã được đăng lên Facebook trước đó">
+                <span class="material-symbols-outlined text-lg text-emerald-600">check_circle</span> Đã Đăng Facebook
+              </button>
+            `;
+                    } else {
+                        actions += `
+              <button id="btn-social" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0866FF] text-white font-bold rounded-xl shadow-md shadow-blue-500/20 hover:bg-[#0753d3] transition-all cursor-pointer text-sm">
+                <span class="material-symbols-outlined text-lg">share</span> Đăng Facebook
+              </button>
+            `;
+                    }
                 }
 
                 document.getElementById("action-bar").innerHTML = actions;
@@ -484,7 +493,7 @@
                     location: currentJob.location || "",
                     salary: formatCurrency(currentJob.salaryFrom, currentJob.salaryTo, currentJob.unit),
                     applyUrl: currentJob.applyUrl || "",
-                    targetUrls: document.getElementById("social-targets").value.split(",").map(s => s.trim()).filter(Boolean),
+                    targetUrls: [document.getElementById("social-targets").value],
                     draftOnly: false
                 };
                 const res = await api("/api/agent/social/post", { method: "POST", body: payload });
