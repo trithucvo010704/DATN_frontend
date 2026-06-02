@@ -20,7 +20,7 @@ export const APPLICATION_STATUS = {
 };
 
 export const ROUTES = {
-  candidateHome: "/candidate/jobs.html?sortBy=updatedAt&sortDir=desc&page=1",
+  candidateHome: "/candidate/index.html",
   candidateJobs: "/candidate/jobs.html",
   candidateDetail: "/candidate/job-detail.html",
   dashboardLogin: "/dashboard/login.html",
