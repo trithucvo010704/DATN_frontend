@@ -138,8 +138,8 @@
             <span class="text-xs font-label text-secondary uppercase tracking-widest font-bold">Sắp xếp:</span>
             <select id="sort-select"
               class="bg-transparent border-none text-sm font-body text-on-surface focus:ring-0 font-medium cursor-pointer outline-none">
-              <option value="publishedAt">Mới nhất</option>
               <option value="updatedAt">Cập nhật gần đây</option>
+              <option value="publishedAt">Mới nhất</option>
             </select>
           </div>
         </div>
@@ -209,7 +209,7 @@
     kwInput.value = params.get("keyword") || params.get("q") || "";
     locInput.value = params.get("location") || "";
     if (sortSelect) {
-      sortSelect.value = params.get("sortBy") || "publishedAt";
+      sortSelect.value = params.get("sortBy") || "updatedAt";
     }
 
     let wTimeParam = params.get("workTime") || "";
@@ -422,7 +422,7 @@
       kwInput.value = "";
       locInput.value = "";
       if (sortSelect) {
-        sortSelect.value = "publishedAt";
+        sortSelect.value = "updatedAt";
       }
       for (const rad of workTimeInputs) {
         if (rad.value === "") rad.checked = true;
