@@ -1,4 +1,4 @@
-export const API_BASE = "http://localhost:8080";
+export const API_BASE = "https://datn-backend-harp.render.com";
 
 export const STORAGE_KEYS = {
   ACCESS_TOKEN: "accessToken",
