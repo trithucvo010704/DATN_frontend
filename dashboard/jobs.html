@@ -433,7 +433,9 @@
 
         if (data.screenshotBase64) {
           const img = document.getElementById("agent2-screenshot");
-          img.src = data.screenshotBase64;
+          img.src = data.screenshotBase64.startsWith('data:image')
+            ? data.screenshotBase64
+            : `data:image/png;base64,${data.screenshotBase64}`;
           img.classList.remove("hidden");
           showToast("success", "Đã đăng bài thành công!");
         } else {
