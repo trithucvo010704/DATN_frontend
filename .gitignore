@@ -1,0 +1,20 @@
+/.next/
+/node_modules/
+/.env.local
+/.agents/
+
+# Legacy static site from the old Tailwind version
+/assets/
+/candidate/
+/dashboard/
+/design-system/
+/shared/
+/fix-double-serialization.js
+/fix-escapes.js
+
+# Local build / runtime leftovers
+/out/
+/coverage/
+/public/sw.js
+/public/workbox-*.js
+*.log
