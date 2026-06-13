@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Bell, Briefcase, FileText, FolderTree, Share2, ShieldAlert, User, Users } from "lucide-react";
+import { BarChart3, Bell, Bot, Briefcase, FileText, FolderTree, Share2, ShieldAlert, User, Users } from "lucide-react";
 import { useNotifications } from "@/shared/notification";
 import { cn } from "@/shared/utils";
 
@@ -12,6 +12,7 @@ const items = [
   { key: "applications", label: "Ung vien", href: "/dashboard/applications", icon: Users },
   { key: "categories", label: "Danh muc", href: "/dashboard/categories", icon: FolderTree },
   { key: "forms", label: "Mau email", href: "/dashboard/forms", icon: FileText },
+  { key: "assistant", label: "AI Assistant", href: "/dashboard/assistant", icon: Bot },
   { key: "social", label: "AI Social", href: "/dashboard/social", icon: Share2 },
   { key: "notifications", label: "Thong bao", href: "/dashboard/notifications", icon: Bell },
   { key: "profile", label: "Ho so DN", href: "/dashboard/profile", icon: User },
